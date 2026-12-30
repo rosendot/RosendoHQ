@@ -1,16 +1,15 @@
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { HomeProjectTaskInsert } from '@/types/house.types';
 
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { id: projectId } = await params;
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('home_project_task')
             .select('*')
             .eq('project_id', projectId)
@@ -18,7 +17,7 @@ export async function GET(
             .order('created_at', { ascending: true });
 
         if (error) {
-            console.error('Supabase error:', error);
+            console.error('Database error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
@@ -33,7 +32,6 @@ export async function POST(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { id: projectId } = await params;
         const body: HomeProjectTaskInsert = await request.json();
@@ -56,14 +54,14 @@ export async function POST(
             notes: body.notes?.trim() || null,
         };
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('home_project_task')
             .insert([insertData])
             .select()
             .single();
 
         if (error) {
-            console.error('Supabase insert error:', error);
+            console.error('Database insert error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 

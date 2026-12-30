@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { NoteInsert } from "@/types/notes.types";
 
 // GET all notes
 export async function GET(request: Request) {
-  const supabase = await createClient();
   const { searchParams } = new URL(request.url);
   const search = searchParams.get("search");
   const category = searchParams.get("category");
 
-  let query = supabase
+  let query = db
     .from("note")
     .select("*")
     .order("is_pinned", { ascending: false })
     .order("updated_at", { ascending: false });
 
   if (search) {
-    query = query.or(`title.ilike.%${search}%,content_md.ilike.%${search}%`);
+    query = query.search(["title", "content_md"], search);
   }
 
   if (category && category !== "all") {
@@ -26,7 +25,7 @@ export async function GET(request: Request) {
   const { data, error } = await query;
 
   if (error) {
-    console.error("Supabase fetch error:", error);
+    console.error("Database fetch error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -35,7 +34,6 @@ export async function GET(request: Request) {
 
 // POST - Create new note
 export async function POST(request: Request) {
-  const supabase = await createClient();
   try {
     const body: NoteInsert = await request.json();
 
@@ -51,10 +49,10 @@ export async function POST(request: Request) {
       is_pinned: body.is_pinned || false,
     };
 
-    const { data, error } = await supabase.from("note").insert([insertData]).select().single();
+    const { data, error } = await db.from("note").insert([insertData]).select().single();
 
     if (error) {
-      console.error("Supabase insert error:", error);
+      console.error("Database insert error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 

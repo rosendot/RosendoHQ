@@ -1,17 +1,16 @@
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 // GET - Fetch all wishlist items
 export async function GET() {
-    const supabase = await createClient();
     try {
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('wishlist_item')
             .select('*')
             .order('created_at', { ascending: false });
 
         if (error) {
-            console.error('Supabase error:', error);
+            console.error('Database error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
@@ -24,7 +23,6 @@ export async function GET() {
 
 // POST - Create new wishlist item
 export async function POST(request: Request) {
-    const supabase = await createClient();
     try {
         const body = await request.json();
 
@@ -92,14 +90,14 @@ export async function POST(request: Request) {
         };
 
         // Insert into database
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('wishlist_item')
             .insert([insertData])
             .select()
             .single();
 
         if (error) {
-            console.error('Supabase insert error:', error);
+            console.error('Database insert error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }

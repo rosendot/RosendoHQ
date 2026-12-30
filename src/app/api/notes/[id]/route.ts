@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { NoteUpdate } from "@/types/notes.types";
 
 // GET single note
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { data, error } = await supabase.from("note").select("*").eq("id", id).single();
+  const { data, error } = await db.from("note").select("*").eq("id", id).single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 404 });
@@ -18,7 +17,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 // PATCH - Update note
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   const body: NoteUpdate = await request.json();
 
@@ -33,10 +31,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
   });
 
-  const { data, error } = await supabase.from("note").update(updateData).eq("id", id).select().single();
+  const { data, error } = await db.from("note").update(updateData).eq("id", id).select().single();
 
   if (error) {
-    console.error("Supabase update error:", error);
+    console.error("Database update error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -45,13 +43,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 // DELETE note
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { error } = await supabase.from("note").delete().eq("id", id);
+  const { error } = await db.from("note").delete().eq("id", id);
 
   if (error) {
-    console.error("Supabase delete error:", error);
+    console.error("Database delete error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 

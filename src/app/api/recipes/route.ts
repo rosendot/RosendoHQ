@@ -1,18 +1,17 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { RecipeInsert } from "@/types/recipes.types";
 
 export async function GET(request: Request) {
-  const supabase = await createClient();
   const { searchParams } = new URL(request.url);
   const search = searchParams.get("search");
   const category = searchParams.get("category");
   const status = searchParams.get("status");
 
-  let query = supabase.from("recipe").select("*").order("updated_at", { ascending: false });
+  let query = db.from("recipe").select("*").order("updated_at", { ascending: false });
 
   if (search) {
-    query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%`);
+    query = query.search(["title", "description"], search);
   }
   if (category) {
     query = query.eq("category", category);
@@ -27,14 +26,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
   const body: RecipeInsert = await request.json();
 
   if (!body.title?.trim()) {
     return NextResponse.json({ error: "Title is required" }, { status: 400 });
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("recipe")
     .insert([{ ...body, title: body.title.trim() }])
     .select()

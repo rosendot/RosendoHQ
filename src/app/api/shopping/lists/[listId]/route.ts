@@ -1,16 +1,15 @@
 // src/app/api/shopping/lists/[listId]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { ShoppingListUpdate } from '@/types/shopping.types';
 
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ listId: string }> }
 ) {
-    const supabase = await createClient();
     const { listId } = await params;
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('shopping_list')
         .select('*')
         .eq('id', listId)
@@ -27,11 +26,10 @@ export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ listId: string }> }
 ) {
-    const supabase = await createClient();
     const { listId } = await params;
     const body: ShoppingListUpdate = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('shopping_list')
         .update(body)
         .eq('id', listId)
@@ -49,17 +47,16 @@ export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ listId: string }> }
 ) {
-    const supabase = await createClient();
     const { listId } = await params;
 
     // First delete all items in the list
-    await supabase
+    await db
         .from('shopping_list_item')
         .delete()
         .eq('list_id', listId);
 
     // Then delete the list
-    const { error } = await supabase
+    const { error } = await db
         .from('shopping_list')
         .delete()
         .eq('id', listId);

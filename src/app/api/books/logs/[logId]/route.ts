@@ -1,6 +1,6 @@
 // src/app/api/books/logs/[logId]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { ReadingLogUpdate } from '@/types/reading.types';
 
 // GET single reading log
@@ -8,10 +8,9 @@ export async function GET(
     request: Request,
     { params }: { params: Promise<{ logId: string }> }
 ) {
-    const supabase = await createClient();
     const { logId } = await params;
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('reading_log')
         .select('*')
         .eq('id', logId)
@@ -29,11 +28,10 @@ export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ logId: string }> }
 ) {
-    const supabase = await createClient();
     const { logId } = await params;
     const body: ReadingLogUpdate = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('reading_log')
         .update(body)
         .eq('id', logId)
@@ -52,10 +50,9 @@ export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ logId: string }> }
 ) {
-    const supabase = await createClient();
     const { logId } = await params;
 
-    const { error } = await supabase
+    const { error } = await db
         .from('reading_log')
         .delete()
         .eq('id', logId);

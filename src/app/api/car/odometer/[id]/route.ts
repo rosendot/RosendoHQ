@@ -1,15 +1,14 @@
 // src/app/api/car/odometer/[id]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { OdometerLog } from '@/types/car.types';
 
 export async function GET(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const params = await props.params;
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('odometer_log')
         .select('*')
         .eq('id', params.id)
@@ -26,11 +25,10 @@ export async function PATCH(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const params = await props.params;
     const body: Partial<OdometerLog> = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('odometer_log')
         .update(body)
         .eq('id', params.id)
@@ -48,9 +46,8 @@ export async function DELETE(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const params = await props.params;
-    const { error } = await supabase
+    const { error } = await db
         .from('odometer_log')
         .delete()
         .eq('id', params.id);

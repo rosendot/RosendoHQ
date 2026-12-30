@@ -1,6 +1,6 @@
 "use client";
 
-// The dashboard proper. Everything here is live Supabase data pulled in one
+// The dashboard proper. Everything here is live data pulled in one
 // request from /api/dashboard/summary — no placeholder numbers.
 import { useEffect, useState } from "react";
 import Link from "next/link";

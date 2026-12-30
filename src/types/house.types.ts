@@ -46,7 +46,6 @@ export type HomeDocumentType =
 // Home Property
 export interface HomeProperty {
   id: string;
-  owner_id: string;
   name: string;
   address1: string | null;
   address2: string | null;
@@ -58,18 +57,16 @@ export interface HomeProperty {
   created_at: string;
 }
 
-export type HomePropertyInsert = Omit<HomeProperty, "id" | "owner_id" | "created_at"> & {
+export type HomePropertyInsert = Omit<HomeProperty, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
-export type HomePropertyUpdate = Partial<Omit<HomeProperty, "id" | "owner_id" | "created_at">>;
+export type HomePropertyUpdate = Partial<Omit<HomeProperty, "id" | "created_at">>;
 
 // Home Area (Rooms, Zones)
 export interface HomeArea {
   id: string;
-  owner_id: string;
   property_id: string;
   name: string;
   type: string | null;
@@ -77,18 +74,16 @@ export interface HomeArea {
   created_at: string;
 }
 
-export type HomeAreaInsert = Omit<HomeArea, "id" | "owner_id" | "created_at"> & {
+export type HomeAreaInsert = Omit<HomeArea, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
-export type HomeAreaUpdate = Partial<Omit<HomeArea, "id" | "owner_id" | "created_at">>;
+export type HomeAreaUpdate = Partial<Omit<HomeArea, "id" | "created_at">>;
 
 // Home Appliance
 export interface HomeAppliance {
   id: string;
-  owner_id: string;
   property_id: string;
   area_id: string | null;
   name: string;
@@ -102,18 +97,16 @@ export interface HomeAppliance {
   created_at: string;
 }
 
-export type HomeApplianceInsert = Omit<HomeAppliance, "id" | "owner_id" | "created_at"> & {
+export type HomeApplianceInsert = Omit<HomeAppliance, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
-export type HomeApplianceUpdate = Partial<Omit<HomeAppliance, "id" | "owner_id" | "created_at">>;
+export type HomeApplianceUpdate = Partial<Omit<HomeAppliance, "id" | "created_at">>;
 
 // Home Maintenance Template
 export interface HomeMaintenanceTemplate {
   id: string;
-  owner_id: string;
   property_id: string | null;
   name: string;
   interval_months: number | null;
@@ -127,21 +120,19 @@ export interface HomeMaintenanceTemplate {
 
 export type HomeMaintenanceTemplateInsert = Omit<
   HomeMaintenanceTemplate,
-  "id" | "owner_id" | "created_at"
+  "id" | "created_at"
 > & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeMaintenanceTemplateUpdate = Partial<
-  Omit<HomeMaintenanceTemplate, "id" | "owner_id" | "created_at">
+  Omit<HomeMaintenanceTemplate, "id" | "created_at">
 >;
 
 // Home Maintenance Record
 export interface HomeMaintenanceRecord {
   id: string;
-  owner_id: string;
   property_id: string;
   area_id: string | null;
   appliance_id: string | null;
@@ -160,21 +151,19 @@ export interface HomeMaintenanceRecord {
 
 export type HomeMaintenanceRecordInsert = Omit<
   HomeMaintenanceRecord,
-  "id" | "owner_id" | "created_at"
+  "id" | "created_at"
 > & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeMaintenanceRecordUpdate = Partial<
-  Omit<HomeMaintenanceRecord, "id" | "owner_id" | "created_at">
+  Omit<HomeMaintenanceRecord, "id" | "created_at">
 >;
 
 // Home Supply Item (Catalog)
 export interface HomeSupplyItem {
   id: string;
-  owner_id: string;
   name: string;
   unit: string | null;
   category: string | null;
@@ -182,18 +171,16 @@ export interface HomeSupplyItem {
   created_at: string;
 }
 
-export type HomeSupplyItemInsert = Omit<HomeSupplyItem, "id" | "owner_id" | "created_at"> & {
+export type HomeSupplyItemInsert = Omit<HomeSupplyItem, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
-export type HomeSupplyItemUpdate = Partial<Omit<HomeSupplyItem, "id" | "owner_id" | "created_at">>;
+export type HomeSupplyItemUpdate = Partial<Omit<HomeSupplyItem, "id" | "created_at">>;
 
 // Home Supply Stock
 export interface HomeSupplyStock {
   id: string;
-  owner_id: string;
   property_id: string;
   area_id: string | null;
   supply_item_id: string;
@@ -205,22 +192,20 @@ export interface HomeSupplyStock {
 
 export type HomeSupplyStockInsert = Omit<
   HomeSupplyStock,
-  "id" | "owner_id" | "created_at" | "updated_at"
+  "id" | "created_at" | "updated_at"
 > & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
   updated_at?: string;
 };
 
 export type HomeSupplyStockUpdate = Partial<
-  Omit<HomeSupplyStock, "id" | "owner_id" | "created_at">
+  Omit<HomeSupplyStock, "id" | "created_at">
 >;
 
 // Home Supply Purchase
 export interface HomeSupplyPurchase {
   id: string;
-  owner_id: string;
   property_id: string | null;
   area_id: string | null;
   supply_item_id: string;
@@ -234,21 +219,19 @@ export interface HomeSupplyPurchase {
 
 export type HomeSupplyPurchaseInsert = Omit<
   HomeSupplyPurchase,
-  "id" | "owner_id" | "created_at"
+  "id" | "created_at"
 > & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeSupplyPurchaseUpdate = Partial<
-  Omit<HomeSupplyPurchase, "id" | "owner_id" | "created_at">
+  Omit<HomeSupplyPurchase, "id" | "created_at">
 >;
 
 // Home Supply Usage
 export interface HomeSupplyUsage {
   id: string;
-  owner_id: string;
   property_id: string | null;
   area_id: string | null;
   supply_item_id: string;
@@ -258,20 +241,18 @@ export interface HomeSupplyUsage {
   created_at: string;
 }
 
-export type HomeSupplyUsageInsert = Omit<HomeSupplyUsage, "id" | "owner_id" | "created_at"> & {
+export type HomeSupplyUsageInsert = Omit<HomeSupplyUsage, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeSupplyUsageUpdate = Partial<
-  Omit<HomeSupplyUsage, "id" | "owner_id" | "created_at">
+  Omit<HomeSupplyUsage, "id" | "created_at">
 >;
 
 // Home Contractor
 export interface HomeContractor {
   id: string;
-  owner_id: string;
   name: string;
   company: string | null;
   phone: string | null;
@@ -285,20 +266,18 @@ export interface HomeContractor {
   created_at: string;
 }
 
-export type HomeContractorInsert = Omit<HomeContractor, "id" | "owner_id" | "created_at"> & {
+export type HomeContractorInsert = Omit<HomeContractor, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeContractorUpdate = Partial<
-  Omit<HomeContractor, "id" | "owner_id" | "created_at">
+  Omit<HomeContractor, "id" | "created_at">
 >;
 
 // Home Utility Bill
 export interface HomeUtilityBill {
   id: string;
-  owner_id: string;
   property_id: string;
   utility_type: HomeUtilityType;
   provider: string | null;
@@ -316,20 +295,18 @@ export interface HomeUtilityBill {
   created_at: string;
 }
 
-export type HomeUtilityBillInsert = Omit<HomeUtilityBill, "id" | "owner_id" | "created_at"> & {
+export type HomeUtilityBillInsert = Omit<HomeUtilityBill, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeUtilityBillUpdate = Partial<
-  Omit<HomeUtilityBill, "id" | "owner_id" | "created_at">
+  Omit<HomeUtilityBill, "id" | "created_at">
 >;
 
 // Home Project
 export interface HomeProject {
   id: string;
-  owner_id: string;
   property_id: string;
   area_id: string | null;
   name: string;
@@ -351,20 +328,18 @@ export interface HomeProject {
 
 export type HomeProjectInsert = Omit<
   HomeProject,
-  "id" | "owner_id" | "created_at" | "updated_at"
+  "id" | "created_at" | "updated_at"
 > & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
   updated_at?: string;
 };
 
-export type HomeProjectUpdate = Partial<Omit<HomeProject, "id" | "owner_id" | "created_at">>;
+export type HomeProjectUpdate = Partial<Omit<HomeProject, "id" | "created_at">>;
 
 // Home Project Task
 export interface HomeProjectTask {
   id: string;
-  owner_id: string;
   project_id: string;
   name: string;
   description: string | null;
@@ -379,20 +354,18 @@ export interface HomeProjectTask {
   created_at: string;
 }
 
-export type HomeProjectTaskInsert = Omit<HomeProjectTask, "id" | "owner_id" | "created_at"> & {
+export type HomeProjectTaskInsert = Omit<HomeProjectTask, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
 export type HomeProjectTaskUpdate = Partial<
-  Omit<HomeProjectTask, "id" | "owner_id" | "created_at">
+  Omit<HomeProjectTask, "id" | "created_at">
 >;
 
 // Home Document
 export interface HomeDocument {
   id: string;
-  owner_id: string;
   property_id: string | null;
   appliance_id: string | null;
   project_id: string | null;
@@ -407,13 +380,12 @@ export interface HomeDocument {
   created_at: string;
 }
 
-export type HomeDocumentInsert = Omit<HomeDocument, "id" | "owner_id" | "created_at"> & {
+export type HomeDocumentInsert = Omit<HomeDocument, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
-export type HomeDocumentUpdate = Partial<Omit<HomeDocument, "id" | "owner_id" | "created_at">>;
+export type HomeDocumentUpdate = Partial<Omit<HomeDocument, "id" | "created_at">>;
 
 // Home Supply Stock with joined item (for frontend)
 export interface HomeSupplyStockWithItem extends HomeSupplyStock {

@@ -1,11 +1,10 @@
 // src/app/api/car/maintenance/templates/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { MaintenanceTemplateInsert } from '@/types/car.types';
 
 export async function GET() {
-    const supabase = await createClient();
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('maintenance_template')
         .select('*')
         .order('priority', { ascending: true });
@@ -18,10 +17,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     const body: MaintenanceTemplateInsert = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('maintenance_template')
         .insert([body])
         .select()

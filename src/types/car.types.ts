@@ -13,7 +13,6 @@ export type TireStatus = "active" | "removed" | "sold" | "disposed";
 
 export interface Vehicle {
   id: string;
-  owner_id: string;
   make: string | null;
   model: string | null;
   year: number | null;
@@ -41,7 +40,6 @@ export interface Vehicle {
 
 export interface OdometerLog {
   id: string;
-  owner_id: string;
   vehicle_id: string;
   log_date: string;
   mileage: number;
@@ -51,7 +49,6 @@ export interface OdometerLog {
 
 export interface FuelLog {
   id: string;
-  owner_id: string;
   vehicle_id: string;
   fill_date: string;
   odometer: number | null;
@@ -68,7 +65,6 @@ export interface FuelLog {
 
 export interface MaintenanceTemplate {
   id: string;
-  owner_id: string;
   name: string;
   interval_miles: number | null;
   interval_months: number | null;
@@ -81,7 +77,6 @@ export interface MaintenanceTemplate {
 
 export interface MaintenanceRecord {
   id: string;
-  owner_id: string;
   vehicle_id: string;
   template_id: string | null;
   item: string;
@@ -108,7 +103,6 @@ export interface MaintenanceRecord {
 // Tire Set
 export interface TireSet {
   id: string;
-  owner_id: string;
   vehicle_id: string;
   brand: string | null;
   model: string | null;
@@ -126,52 +120,50 @@ export interface TireSet {
 }
 
 // Insert types
-export type VehicleInsert = Omit<Vehicle, "id" | "owner_id" | "created_at"> & {
-  id?: string;
-  owner_id?: string;
-  created_at?: string;
-};
-
-export type VehicleUpdate = Partial<Omit<Vehicle, "id" | "owner_id" | "created_at">>;
-
-export type OdometerLogInsert = Omit<OdometerLog, "id" | "owner_id" | "created_at"> & {
+export type VehicleInsert = Omit<Vehicle, "id" | "created_at"> & {
   id?: string;
   created_at?: string;
 };
 
-export type FuelLogInsert = Omit<FuelLog, "id" | "owner_id" | "created_at"> & {
+export type VehicleUpdate = Partial<Omit<Vehicle, "id" | "created_at">>;
+
+export type OdometerLogInsert = Omit<OdometerLog, "id" | "created_at"> & {
+  id?: string;
+  created_at?: string;
+};
+
+export type FuelLogInsert = Omit<FuelLog, "id" | "created_at"> & {
   id?: string;
   created_at?: string;
 };
 
 export type MaintenanceTemplateInsert = Omit<
   MaintenanceTemplate,
-  "id" | "owner_id" | "created_at"
+  "id" | "created_at"
 > & {
   id?: string;
   created_at?: string;
 };
 
 export type MaintenanceTemplateUpdate = Partial<
-  Omit<MaintenanceTemplate, "id" | "owner_id" | "created_at">
+  Omit<MaintenanceTemplate, "id" | "created_at">
 >;
 
 export type MaintenanceRecordInsert = Omit<
   MaintenanceRecord,
-  "id" | "owner_id" | "created_at"
+  "id" | "created_at"
 > & {
   id?: string;
   created_at?: string;
 };
 
 export type MaintenanceRecordUpdate = Partial<
-  Omit<MaintenanceRecord, "id" | "owner_id" | "created_at">
+  Omit<MaintenanceRecord, "id" | "created_at">
 >;
 
-export type TireSetInsert = Omit<TireSet, "id" | "owner_id" | "created_at"> & {
+export type TireSetInsert = Omit<TireSet, "id" | "created_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
 };
 
-export type TireSetUpdate = Partial<Omit<TireSet, "id" | "owner_id" | "created_at">>;
+export type TireSetUpdate = Partial<Omit<TireSet, "id" | "created_at">>;

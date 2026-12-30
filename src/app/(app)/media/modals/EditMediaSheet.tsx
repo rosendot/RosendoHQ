@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Plus, X, Trash2, Star, Check } from "lucide-react";
-import type { MediaItem, MediaStatus, MediaReminder } from "@/types/media.types";
+import { Plus, X, Trash2, Star, Check } from "lucide-react";
+import type { MediaItem, MediaStatus } from "@/types/media.types";
 import {
   STATUS_ORDER,
   STATUSES,
@@ -11,7 +11,6 @@ import {
   coverStyle,
   episodeLabel,
   progressDetail,
-  reminderLabel,
   PlatformBadge,
   SheetLabel,
   MediaFields,
@@ -19,22 +18,18 @@ import {
 
 export default function EditMediaSheet({
   item,
-  reminders,
   onClose,
   onStatus,
   onRate,
   onBump,
-  onManageReminders,
   onSaveDetails,
   onDelete,
 }: {
   item: MediaItem;
-  reminders: MediaReminder[];
   onClose: () => void;
   onStatus: (s: MediaStatus) => void;
   onRate: (r: number) => void;
   onBump: (d: number) => void;
-  onManageReminders: () => void;
   onSaveDetails: (body: Partial<MediaItem>) => Promise<void>;
   onDelete: () => void;
 }) {
@@ -199,40 +194,6 @@ export default function EditMediaSheet({
             </div>
           </>
         )}
-
-        {/* reminders summary */}
-        <div className="mb-2.5 flex items-center justify-between">
-          <SheetLabel className="!mb-0">Reminders</SheetLabel>
-          <button
-            onClick={onManageReminders}
-            className="flex items-center gap-1 text-[12.5px] font-semibold text-[#4f8dff]"
-          >
-            <Bell className="h-3.5 w-3.5" />
-            Manage
-          </button>
-        </div>
-        <div className="mb-5 flex flex-col gap-2">
-          {reminders.length === 0 ? (
-            <div className="py-2 text-[13px] text-[#6b6e80]">No weekly reminders yet.</div>
-          ) : (
-            reminders.map((r) => (
-              <div
-                key={r.id}
-                className="flex items-center gap-2.5 rounded-[11px] border border-white/[0.07] bg-[#16161f] px-3 py-2.5"
-                style={{ opacity: r.is_active ? 1 : 0.5 }}
-              >
-                <Bell className="h-4 w-4 flex-none" style={{ color: r.is_active ? "#4f8dff" : "#6b6e80" }} />
-                <span className="flex-1 font-mono text-[12.5px] text-[#dfe2ee]">{reminderLabel(r)}</span>
-                <span
-                  className="font-mono text-[10px] uppercase tracking-wide"
-                  style={{ color: r.is_active ? "#3ad07f" : "#6b6e80" }}
-                >
-                  {r.is_active ? "Active" : "Paused"}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
 
         {/* details */}
         <SheetLabel>Details</SheetLabel>

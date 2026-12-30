@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("itinerary_item")
     .select("*")
     .eq("trip_id", id)
@@ -19,7 +18,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
   try {
@@ -29,7 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: "at and type are required" }, { status: 400 });
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("itinerary_item")
       .insert([
         {

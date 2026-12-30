@@ -1,12 +1,11 @@
 // src/app/api/shopping/items/[itemId]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ itemId: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { itemId } = await params;
         const body = await request.json();
@@ -25,7 +24,7 @@ export async function PATCH(
         if (body.store_preference !== undefined) updateData.store_preference = body.store_preference?.trim() || null;
         if (body.last_purchased_at !== undefined) updateData.last_purchased_at = body.last_purchased_at;
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('shopping_list_item')
             .update(updateData)
             .eq('id', itemId)
@@ -33,7 +32,7 @@ export async function PATCH(
             .single();
 
         if (error) {
-            console.error('Supabase update error:', error);
+            console.error('Database update error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }
@@ -54,17 +53,16 @@ export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ itemId: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { itemId } = await params;
 
-        const { error } = await supabase
+        const { error } = await db
             .from('shopping_list_item')
             .delete()
             .eq('id', itemId);
 
         if (error) {
-            console.error('Supabase delete error:', error);
+            console.error('Database delete error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }

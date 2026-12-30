@@ -1,16 +1,15 @@
 // src/app/api/habits/logs/[id]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const { id } = await params;
     const body = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('habit_log')
         .update(body)
         .eq('id', id)
@@ -28,10 +27,9 @@ export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const { id } = await params;
 
-    const { error } = await supabase
+    const { error } = await db
         .from('habit_log')
         .delete()
         .eq('id', id);

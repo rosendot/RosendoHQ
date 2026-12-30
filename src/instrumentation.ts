@@ -1,13 +1,10 @@
-import * as Sentry from '@sentry/nextjs';
+import { captureException } from "@sentry/cloudflare";
+import type { Instrumentation } from "next";
 
-export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('../sentry.server.config');
-  }
-
-  if (process.env.NEXT_RUNTIME === 'edge') {
-    await import('../sentry.edge.config');
-  }
-}
-
-export const onRequestError = Sentry.captureRequestError;
+// Page and route errors are turned into responses before they reach the Worker entry,
+// so report them from here.
+export const onRequestError: Instrumentation.onRequestError = (error, request, context) => {
+  captureException(error, {
+    extra: { path: request.path, method: request.method, route: context.routePath },
+  });
+};

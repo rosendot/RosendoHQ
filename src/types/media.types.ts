@@ -5,7 +5,6 @@ export type MediaStatus = "planned" | "watching" | "completed" | "on_hold" | "dr
 // Media Item
 export interface MediaItem {
   id: string;
-  owner_id: string;
   title: string;
   type: MediaType;
   status: MediaStatus;
@@ -31,7 +30,6 @@ export interface MediaItem {
 // Media Log
 export interface MediaLog {
   id: string;
-  owner_id: string;
   media_item_id: string;
   log_date: string;
   progress: number;
@@ -39,45 +37,15 @@ export interface MediaLog {
   created_at: string;
 }
 
-export type MediaItemInsert = Omit<MediaItem, "id" | "owner_id" | "created_at" | "updated_at"> & {
+export type MediaItemInsert = Omit<MediaItem, "id" | "created_at" | "updated_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
   updated_at?: string;
 };
 
-export type MediaItemUpdate = Partial<Omit<MediaItem, "id" | "owner_id" | "created_at">>;
+export type MediaItemUpdate = Partial<Omit<MediaItem, "id" | "created_at">>;
 
 export type MediaLogInsert = Omit<MediaLog, "id" | "created_at"> & {
   id?: string;
   created_at?: string;
 };
-
-// Media Reminder
-export interface MediaReminder {
-  id: string;
-  owner_id: string;
-  media_item_id: string;
-  day_of_week: number; // 0=Sun .. 6=Sat
-  time_of_day: string; // "HH:MM" or "HH:MM:SS"
-  timezone: string; // IANA tz, e.g. "America/New_York"
-  is_active: boolean;
-  last_sent_on: string | null; // YYYY-MM-DD in the row's timezone
-  created_at: string;
-  updated_at: string;
-}
-
-export type MediaReminderInsert = Omit<
-  MediaReminder,
-  "id" | "owner_id" | "created_at" | "updated_at" | "last_sent_on"
-> & {
-  id?: string;
-  owner_id?: string;
-  created_at?: string;
-  updated_at?: string;
-  last_sent_on?: string | null;
-};
-
-export type MediaReminderUpdate = Partial<
-  Omit<MediaReminder, "id" | "owner_id" | "created_at">
->;

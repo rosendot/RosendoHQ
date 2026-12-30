@@ -1,6 +1,6 @@
 // src/app/api/books/[id]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { BookUpdate } from '@/types/reading.types';
 
 // GET single book
@@ -8,10 +8,9 @@ export async function GET(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const { id } = await params;
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('book')
         .select('*')
         .eq('id', id)
@@ -32,7 +31,6 @@ export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const { id } = await params;
     const body: BookUpdate = await request.json();
 
@@ -48,7 +46,7 @@ export async function PATCH(
         }
     });
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('book')
         .update(updateData)
         .eq('id', id)
@@ -56,7 +54,7 @@ export async function PATCH(
         .single();
 
     if (error) {
-        console.error('Supabase update error:', error);
+        console.error('Database update error:', error);
         return NextResponse.json(
             { error: error.message },
             { status: 500 }
@@ -71,16 +69,15 @@ export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const { id } = await params;
 
-    const { error } = await supabase
+    const { error } = await db
         .from('book')
         .delete()
         .eq('id', id);
 
     if (error) {
-        console.error('Supabase delete error:', error);
+        console.error('Database delete error:', error);
         return NextResponse.json(
             { error: error.message },
             { status: 500 }

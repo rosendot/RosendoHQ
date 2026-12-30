@@ -1,16 +1,15 @@
 // src/app/api/shopping/lists/[listId]/items/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ listId: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { listId } = await params;
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('shopping_list_item')
             .select('*')
             .eq('list_id', listId)
@@ -20,7 +19,7 @@ export async function GET(
             .order('item_name', { ascending: true });
 
         if (error) {
-            console.error('Supabase error:', error);
+            console.error('Database error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
@@ -38,7 +37,6 @@ export async function POST(
     request: Request,
     { params }: { params: Promise<{ listId: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { listId } = await params;
         const body = await request.json();
@@ -50,7 +48,7 @@ export async function POST(
             );
         }
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('shopping_list_item')
             .insert([{
                 list_id: listId,
@@ -68,7 +66,7 @@ export async function POST(
             .single();
 
         if (error) {
-            console.error('Supabase insert error:', error);
+            console.error('Database insert error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }

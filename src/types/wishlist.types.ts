@@ -1,7 +1,6 @@
 // Wishlist Item
 export interface WishlistItem {
   id: string;
-  owner_id: string;
   title: string;
   category: string | null;
   status: "wanted" | "considering" | "on_hold" | "purchased" | "declined";

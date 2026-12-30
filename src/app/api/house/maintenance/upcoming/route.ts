@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET(request: Request) {
-    const supabase = await createClient();
     try {
         const { searchParams } = new URL(request.url);
         const propertyId = searchParams.get('propertyId');
 
-        let query = supabase
+        let query = db
             .from('v_home_maintenance_next_due')
             .select('*')
             .order('next_due_date', { ascending: true });
@@ -19,7 +18,7 @@ export async function GET(request: Request) {
         const { data, error } = await query;
 
         if (error) {
-            console.error('Supabase error:', error);
+            console.error('Database error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 

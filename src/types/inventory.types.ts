@@ -1,7 +1,6 @@
 // Inventory Types
 export interface InventoryItem {
   id: string;
-  owner_id: string;
   name: string;
   quantity: number;
   unit: string | null;
@@ -16,6 +15,6 @@ export interface InventoryItem {
 
 export type InventoryItemInsert = Omit<
   InventoryItem,
-  "id" | "owner_id" | "created_at" | "updated_at"
+  "id" | "created_at" | "updated_at"
 >;
-export type InventoryItemUpdate = Partial<Omit<InventoryItem, "id" | "owner_id" | "created_at">>;
+export type InventoryItemUpdate = Partial<Omit<InventoryItem, "id" | "created_at">>;

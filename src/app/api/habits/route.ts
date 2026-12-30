@@ -1,13 +1,12 @@
 // src/app/api/habits/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET(request: Request) {
-    const supabase = await createClient();
     const { searchParams } = new URL(request.url);
     const includeInactive = searchParams.get('include_inactive') === 'true';
 
-    let query = supabase
+    let query = db
         .from('habit')
         .select('*')
         .order('category', { ascending: true })
@@ -28,10 +27,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     const body = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('habit')
         .insert([body])
         .select()

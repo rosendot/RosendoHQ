@@ -8,7 +8,6 @@ import {
   Search,
   Play,
   Tv,
-  Bell,
   List as ListIcon,
   Check,
   CheckCheck,
@@ -17,8 +16,7 @@ import {
   PauseCircle,
   CircleSlash,
 } from "lucide-react";
-import type { MediaItem, MediaType, MediaStatus, MediaReminder } from "@/types/media.types";
-import ReminderModal from "./modals/ReminderModal";
+import type { MediaItem, MediaType, MediaStatus } from "@/types/media.types";
 import AddMediaSheet from "./modals/AddMediaSheet";
 import {
   STATUSES,
@@ -31,8 +29,6 @@ import {
   StarRating,
   recency,
   yearOf,
-  reminderLabel,
-  nextFireMs,
   PlatformBadge,
 } from "./media-utils";
 
@@ -41,7 +37,6 @@ import {
 export default function MediaTrackerPage() {
   const router = useRouter();
   const [items, setItems] = useState<MediaItem[]>([]);
-  const [reminders, setReminders] = useState<MediaReminder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -50,7 +45,6 @@ export default function MediaTrackerPage() {
   const [sort, setSort] = useState<"updated" | "title" | "rating" | "progress">("updated");
 
   const [showAdd, setShowAdd] = useState(false);
-  const [reminderItem, setReminderItem] = useState<MediaItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,17 +55,10 @@ export default function MediaTrackerPage() {
     setLoading(true);
     setError(false);
     try {
-      const [itemsRes, remRes] = await Promise.all([
-        fetch("/api/media"),
-        fetch("/api/media/reminders"),
-      ]);
+      const itemsRes = await fetch("/api/media");
       if (!itemsRes.ok) throw new Error("items");
       const itemsData = await itemsRes.json();
       setItems(Array.isArray(itemsData) ? itemsData : []);
-      if (remRes.ok) {
-        const remData = await remRes.json();
-        setReminders(Array.isArray(remData) ? remData : []);
-      }
     } catch (e) {
       console.error("Error loading media:", e);
       setError(true);
@@ -84,17 +71,6 @@ export default function MediaTrackerPage() {
     setToast(msg);
     window.clearTimeout((flash as unknown as { _t?: number })._t);
     (flash as unknown as { _t?: number })._t = window.setTimeout(() => setToast(null), 2200);
-  };
-
-  const fetchReminders = async () => {
-    try {
-      const res = await fetch("/api/media/reminders");
-      if (!res.ok) return;
-      const data = await res.json();
-      setReminders(Array.isArray(data) ? data : []);
-    } catch (e) {
-      console.error("Error fetching reminders:", e);
-    }
   };
 
   /* ------------------------------ mutations ------------------------------- */
@@ -198,24 +174,6 @@ export default function MediaTrackerPage() {
 
 
   /* ------------------------------ derived data ---------------------------- */
-
-  const remindersByItem = useMemo(
-    () =>
-      reminders.reduce<Record<string, MediaReminder[]>>((acc, r) => {
-        (acc[r.media_item_id] ||= []).push(r);
-        return acc;
-      }, {}),
-    [reminders],
-  );
-
-  const upcoming = useMemo(() => {
-    return reminders
-      .filter((r) => r.is_active)
-      .map((r) => ({ r, ms: nextFireMs(r), item: items.find((i) => i.id === r.media_item_id) }))
-      .filter((x) => x.item)
-      .sort((a, b) => a.ms - b.ms)
-      .slice(0, 6);
-  }, [reminders, items]);
 
   // Filter (type + search) then sort, then split into status groups.
   const grouped = useMemo(() => {
@@ -356,38 +314,6 @@ export default function MediaTrackerPage() {
         {/* ============ NORMAL ============ */}
         {!loading && !error && items.length > 0 && (
           <>
-            {/* UP NEXT */}
-            {upcoming.length > 0 && (
-              <section className="mb-6 flex flex-wrap items-center gap-2.5">
-                <div className="flex flex-none items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#4f8dff]">
-                  <Bell className="h-3.5 w-3.5" />
-                  Up next
-                </div>
-                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {upcoming.map(({ r, item }) => (
-                    <button
-                      key={r.id}
-                      onClick={() => setReminderItem(item!)}
-                      className="flex flex-none items-center gap-2.5 rounded-[11px] border border-white/[0.08] bg-[#13131b] px-3 py-2 text-left transition-colors hover:bg-[#1a1a25]"
-                    >
-                      <span
-                        className="h-[7px] w-[7px] flex-none rounded-full bg-[#4f8dff]"
-                        style={{ boxShadow: "0 0 8px rgba(79,141,255,.7)" }}
-                      />
-                      <span className="flex flex-col gap-px">
-                        <span className="whitespace-nowrap text-[13px] font-semibold">
-                          {item!.title}
-                        </span>
-                        <span className="whitespace-nowrap text-[10.5px] text-[#9a9db0]">
-                          {reminderLabel(r)}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
             {/* TYPE FILTER + SORT */}
             <section className="mb-6 flex flex-wrap items-center gap-2">
               <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -470,17 +396,6 @@ export default function MediaTrackerPage() {
 
       {/* ============ ADD SHEET ============ */}
       {showAdd && <AddMediaSheet onClose={() => setShowAdd(false)} onCreate={createItem} />}
-
-      {/* ============ REMINDER MODAL ============ */}
-      <ReminderModal
-        isOpen={reminderItem !== null}
-        onClose={() => {
-          setReminderItem(null);
-          void fetchReminders();
-        }}
-        item={reminderItem}
-        initialReminders={reminderItem ? remindersByItem[reminderItem.id] : undefined}
-      />
 
       {/* ============ DELETE CONFIRM ============ */}
 

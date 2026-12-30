@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 // DELETE - Remove a wishlist item
 export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { id } = await params;
 
@@ -20,7 +19,7 @@ export async function DELETE(
         }
 
         // Check if item exists
-        const { data: existingItem, error: fetchError } = await supabase
+        const { data: existingItem, error: fetchError } = await db
             .from('wishlist_item')
             .select('id')
             .eq('id', id)
@@ -34,13 +33,13 @@ export async function DELETE(
         }
 
         // Delete the item
-        const { error: deleteError } = await supabase
+        const { error: deleteError } = await db
             .from('wishlist_item')
             .delete()
             .eq('id', id);
 
         if (deleteError) {
-            console.error('Supabase delete error:', deleteError);
+            console.error('Database delete error:', deleteError);
             return NextResponse.json(
                 { error: deleteError.message },
                 { status: 500 }
@@ -65,7 +64,6 @@ export async function PUT(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     try {
         const { id } = await params;
         const body = await request.json();
@@ -80,7 +78,7 @@ export async function PUT(
         }
 
         // Check if item exists
-        const { data: existingItem, error: fetchError } = await supabase
+        const { data: existingItem, error: fetchError } = await db
             .from('wishlist_item')
             .select('*')
             .eq('id', id)
@@ -159,7 +157,7 @@ export async function PUT(
         }
 
         // Update the item
-        const { data, error: updateError } = await supabase
+        const { data, error: updateError } = await db
             .from('wishlist_item')
             .update(updateData)
             .eq('id', id)
@@ -167,7 +165,7 @@ export async function PUT(
             .single();
 
         if (updateError) {
-            console.error('Supabase update error:', updateError);
+            console.error('Database update error:', updateError);
             return NextResponse.json(
                 { error: updateError.message },
                 { status: 500 }

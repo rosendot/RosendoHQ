@@ -9,13 +9,12 @@ import {
   Trash2,
   Play,
   CheckCheck,
-  Bell,
   Check,
   X,
   Star,
   Plus,
 } from "lucide-react";
-import type { MediaItem, MediaStatus, MediaReminder, MediaLog } from "@/types/media.types";
+import type { MediaItem, MediaStatus, MediaLog } from "@/types/media.types";
 import {
   STATUS_ORDER,
   STATUSES,
@@ -28,12 +27,10 @@ import {
   episodeInSeason,
   starString,
   recency,
-  reminderLabel,
   PlatformBadge,
   MediaFields,
   type MediaDraft,
 } from "../media-utils";
-import ReminderModal from "../modals/ReminderModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 
 const LABEL = "mb-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-widest text-[#6b6e80]";
@@ -59,14 +56,12 @@ export default function MediaDetailPage({ params }: { params: Promise<{ mediaId:
   const router = useRouter();
   const [mediaId, setMediaId] = useState("");
   const [item, setItem] = useState<MediaItem | null>(null);
-  const [reminders, setReminders] = useState<MediaReminder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<MediaDraft | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showReminders, setShowReminders] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -89,17 +84,12 @@ export default function MediaDetailPage({ params }: { params: Promise<{ mediaId:
     setLoading(true);
     setError(null);
     try {
-      const [itemRes, remRes, logRes] = await Promise.all([
+      const [itemRes, logRes] = await Promise.all([
         fetch(`/api/media/${mediaId}`),
-        fetch(`/api/media/reminders?mediaItemId=${mediaId}`),
         fetch(`/api/media/${mediaId}/logs`),
       ]);
       if (!itemRes.ok) throw new Error("Title not found");
       setItem(await itemRes.json());
-      if (remRes.ok) {
-        const r = await remRes.json();
-        setReminders(Array.isArray(r) ? r : []);
-      }
       if (logRes.ok) {
         const l = await logRes.json();
         setLogs(Array.isArray(l) ? l : []);
@@ -556,9 +546,8 @@ export default function MediaDetailPage({ params }: { params: Promise<{ mediaId:
         </div>
       </section>
 
-      {/* ===================== DETAILS + REMINDERS ======================== */}
-      <section className="grid grid-cols-1 gap-5 px-5 pt-7 lg:grid-cols-2">
-        {/* details */}
+      {/* =========================== DETAILS ============================== */}
+      <section className="px-5 pt-7">
         <div className={PANEL}>
           <div className="mb-4 flex items-center justify-between">
             <div className={`${LABEL} !mb-0`}>Details</div>
@@ -602,49 +591,6 @@ export default function MediaDetailPage({ params }: { params: Promise<{ mediaId:
                 </p>
               </div>
             </dl>
-          )}
-        </div>
-
-        {/* reminders */}
-        <div className={PANEL}>
-          <div className="mb-4 flex items-center justify-between">
-            <div className={`${LABEL} !mb-0`}>Reminders</div>
-            <button
-              onClick={() => setShowReminders(true)}
-              className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#4f8dff]"
-            >
-              <Bell className="h-3.5 w-3.5" />
-              Manage
-            </button>
-          </div>
-          {reminders.length === 0 ? (
-            <p className="text-[13px] text-[#6b6e80]">
-              No weekly reminders yet. Add one to get a Discord ping when a new episode is due.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {reminders.map((r) => (
-                <div
-                  key={r.id}
-                  className="flex items-center gap-2.5 rounded-[11px] border border-white/[0.07] bg-[#16161f] px-3 py-2.5"
-                  style={{ opacity: r.is_active ? 1 : 0.5 }}
-                >
-                  <Bell
-                    className="h-4 w-4 flex-none"
-                    style={{ color: r.is_active ? "#4f8dff" : "#6b6e80" }}
-                  />
-                  <span className="flex-1 font-mono text-[12.5px] text-[#dfe2ee]">
-                    {reminderLabel(r)}
-                  </span>
-                  <span
-                    className="font-mono text-[10px] uppercase tracking-wide"
-                    style={{ color: r.is_active ? "#3ad07f" : "#6b6e80" }}
-                  >
-                    {r.is_active ? "Active" : "Paused"}
-                  </span>
-                </div>
-              ))}
-            </div>
           )}
         </div>
       </section>
@@ -797,16 +743,6 @@ export default function MediaDetailPage({ params }: { params: Promise<{ mediaId:
           {toast}
         </div>
       )}
-
-      <ReminderModal
-        isOpen={showReminders}
-        onClose={() => {
-          setShowReminders(false);
-          void load();
-        }}
-        item={item}
-        initialReminders={reminders}
-      />
 
       <DeleteConfirmationModal
         isOpen={showDelete}

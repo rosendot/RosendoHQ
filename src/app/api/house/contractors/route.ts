@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { HomeContractorInsert } from '@/types/house.types';
 
 export async function GET(request: Request) {
-    const supabase = await createClient();
     try {
         const { searchParams } = new URL(request.url);
         const specialty = searchParams.get('specialty');
         const isPreferred = searchParams.get('isPreferred');
 
-        let query = supabase
+        let query = db
             .from('home_contractor')
             .select('*')
             .order('is_preferred', { ascending: false })
@@ -26,7 +25,7 @@ export async function GET(request: Request) {
         const { data, error } = await query;
 
         if (error) {
-            console.error('Supabase error:', error);
+            console.error('Database error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
@@ -38,7 +37,6 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     try {
         const body: HomeContractorInsert = await request.json();
 
@@ -59,14 +57,14 @@ export async function POST(request: Request) {
             notes: body.notes?.trim() || null,
         };
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('home_contractor')
             .insert([insertData])
             .select()
             .single();
 
         if (error) {
-            console.error('Supabase insert error:', error);
+            console.error('Database insert error:', error);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 

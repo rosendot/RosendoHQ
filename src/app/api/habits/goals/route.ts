@@ -1,12 +1,11 @@
 // src/app/api/habits/goals/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET() {
-    const supabase = await createClient();
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('goal')
-        .select('*, habit:habit_id(*)')
+        .select('*, habit(*)')
         .order('status', { ascending: true })
         .order('due_date', { ascending: true });
 
@@ -18,10 +17,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     const body = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('goal')
         .insert([body])
         .select()

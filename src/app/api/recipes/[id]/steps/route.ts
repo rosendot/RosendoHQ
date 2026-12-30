@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { RecipeStepInsert } from "@/types/recipes.types";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("recipe_step")
     .select("*")
     .eq("recipe_id", id)
@@ -17,11 +16,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   const body: Omit<RecipeStepInsert, "recipe_id"> = await request.json();
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("recipe_step")
     .insert([{ ...body, recipe_id: id }])
     .select()

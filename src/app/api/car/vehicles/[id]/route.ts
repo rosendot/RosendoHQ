@@ -1,15 +1,14 @@
 // src/app/api/car/vehicles/[id]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { VehicleInsert } from '@/types/car.types';
 
 export async function GET(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const params = await props.params;
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('vehicle')
         .select('*')
         .eq('id', params.id)
@@ -26,11 +25,10 @@ export async function PATCH(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const params = await props.params;
     const body: Partial<VehicleInsert> = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('vehicle')
         .update(body)
         .eq('id', params.id)
@@ -48,9 +46,8 @@ export async function DELETE(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
     const params = await props.params;
-    const { error } = await supabase
+    const { error } = await db
         .from('vehicle')
         .delete()
         .eq('id', params.id);

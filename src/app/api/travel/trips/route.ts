@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("trip")
     .select("*")
     .order("start_date", { ascending: false });
@@ -16,7 +15,6 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
   try {
     const body = await request.json();
 
@@ -24,7 +22,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Name, start_date, and end_date are required" }, { status: 400 });
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("trip")
       .insert([
         {

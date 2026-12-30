@@ -1,7 +1,6 @@
 // Shopping List
 export interface ShoppingList {
   id: string;
-  owner_id: string;
   name: string;
   notes: string | null;
   created_at: string;
@@ -10,7 +9,6 @@ export interface ShoppingList {
 // Shopping List Item
 export interface ShoppingListItem {
   id: string;
-  owner_id: string;
   list_id: string;
   item_name: string;
   quantity: number | null;

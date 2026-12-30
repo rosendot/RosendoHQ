@@ -1,14 +1,13 @@
 // src/app/api/car/maintenance/records/[id]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function DELETE(
     request: Request,
     props: { params: Promise<{ id: string }> }
 ) {
-    const supabase = await createClient();
 const params = await props.params;
-    const { error } = await supabase
+    const { error } = await db
         .from('maintenance_record')
         .delete()
         .eq('id', params.id);

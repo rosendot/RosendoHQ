@@ -3,8 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import { usePathname } from 'next/navigation';
 import {
     LayoutDashboard,
     ShoppingCart,
@@ -78,10 +77,11 @@ const navGroups: NavGroup[] = [
     },
 ];
 
+// Cloudflare Access serves this path and ends the session.
+const SIGN_OUT_URL = '/cdn-cgi/access/logout';
+
 export default function Sidebar() {
     const pathname = usePathname();
-    const router = useRouter();
-    const supabase = createClient();
     const [isExpanded, setIsExpanded] = useState(false);
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
@@ -321,29 +321,21 @@ export default function Sidebar() {
                 {/* Footer */}
                 <div className="border-t border-gray-800 p-4">
                     {(isExpanded || isMobile) ? (
-                        <button
-                            onClick={async () => {
-                                await supabase.auth.signOut();
-                                router.push('/login');
-                                router.refresh();
-                            }}
+                        <a
+                            href={SIGN_OUT_URL}
                             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-400 hover:bg-gray-900 hover:text-red-400"
                         >
                             <LogOut className="h-5 w-5" />
                             <span>Sign out</span>
-                        </button>
+                        </a>
                     ) : (
-                        <button
+                        <a
                             title="Sign out"
-                            onClick={async () => {
-                                await supabase.auth.signOut();
-                                router.push('/login');
-                                router.refresh();
-                            }}
+                            href={SIGN_OUT_URL}
                             className="flex w-full items-center justify-center rounded-lg px-3 py-2 text-gray-400 hover:bg-gray-900 hover:text-red-400"
                         >
                             <LogOut className="h-5 w-5" />
-                        </button>
+                        </a>
                     )}
                 </div>
 

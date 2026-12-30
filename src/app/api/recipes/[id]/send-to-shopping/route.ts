@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   const { listId } = await request.json();
 
@@ -11,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   // Fetch all ingredients for this recipe
-  const { data: ingredients, error: fetchError } = await supabase
+  const { data: ingredients, error: fetchError } = await db
     .from("recipe_ingredient")
     .select("*")
     .eq("recipe_id", id)
@@ -32,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     is_done: false,
   }));
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("shopping_list_item")
     .insert(shoppingItems)
     .select();

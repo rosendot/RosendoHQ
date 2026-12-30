@@ -1,16 +1,15 @@
 // src/app/api/habits/logs/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET(request: Request) {
-    const supabase = await createClient();
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date');
     const startDate = searchParams.get('start_date');
     const endDate = searchParams.get('end_date');
     const habitId = searchParams.get('habit_id');
 
-    let query = supabase
+    let query = db
         .from('habit_log')
         .select('*')
         .order('log_date', { ascending: false });
@@ -36,10 +35,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     const body = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('habit_log')
         .insert([body])
         .select()

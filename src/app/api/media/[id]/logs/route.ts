@@ -2,17 +2,16 @@
 // Watch history for one media item. Rows are written automatically when the
 // episode stepper advances, and manually from the detail page's log form.
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { MediaLogInsert } from "@/types/media.types";
 
 // GET all logs for a media item, newest first.
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   const { searchParams } = new URL(request.url);
   const since = searchParams.get("since"); // YYYY-MM-DD, inclusive
 
-  let query = supabase
+  let query = db
     .from("media_log")
     .select("*")
     .eq("media_item_id", id)
@@ -23,7 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { data, error } = await query;
   if (error) {
-    console.error("Supabase media_log fetch error:", error);
+    console.error("Database media_log fetch error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
   return NextResponse.json(data);
@@ -31,7 +30,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 // POST a new log entry.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   try {
     const body: Partial<MediaLogInsert> = await request.json();
@@ -41,17 +39,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     const insertData = {
-      // owner_id set by the DB default (auth.uid())
       media_item_id: id,
       log_date: body.log_date || new Date().toISOString().slice(0, 10),
       progress: body.progress,
       note: body.note?.trim() || null,
     };
 
-    const { data, error } = await supabase.from("media_log").insert([insertData]).select().single();
+    const { data, error } = await db.from("media_log").insert([insertData]).select().single();
 
     if (error) {
-      console.error("Supabase media_log insert error:", error);
+      console.error("Database media_log insert error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
     return NextResponse.json(data, { status: 201 });

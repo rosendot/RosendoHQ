@@ -1,16 +1,15 @@
 // src/app/api/books/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { BookInsert } from '@/types/reading.types';
 
 // GET all books
 export async function GET(request: Request) {
-    const supabase = await createClient();
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const format = searchParams.get('format');
 
-    let query = supabase
+    let query = db
         .from('book')
         .select('*')
         .order('updated_at', { ascending: false });
@@ -26,7 +25,7 @@ export async function GET(request: Request) {
     const { data, error } = await query;
 
     if (error) {
-        console.error('Supabase fetch error:', error);
+        console.error('Database fetch error:', error);
         return NextResponse.json(
             { error: error.message },
             { status: 500 }
@@ -38,7 +37,6 @@ export async function GET(request: Request) {
 
 // POST - Create new book
 export async function POST(request: Request) {
-    const supabase = await createClient();
     try {
         const body: BookInsert = await request.json();
 
@@ -66,14 +64,14 @@ export async function POST(request: Request) {
             openlibrary_key: body.openlibrary_key || null,
         };
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('book')
             .insert([insertData])
             .select()
             .single();
 
         if (error) {
-            console.error('Supabase insert error:', error);
+            console.error('Database insert error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }

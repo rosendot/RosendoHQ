@@ -13,7 +13,6 @@ export type NoteCategory =
 
 export interface Note {
   id: string;
-  owner_id: string;
   title: string;
   content_md: string | null;
   tags: string[];
@@ -23,11 +22,10 @@ export interface Note {
   updated_at: string;
 }
 
-export type NoteInsert = Omit<Note, "id" | "owner_id" | "created_at" | "updated_at"> & {
+export type NoteInsert = Omit<Note, "id" | "created_at" | "updated_at"> & {
   id?: string;
-  owner_id?: string;
   created_at?: string;
   updated_at?: string;
 };
 
-export type NoteUpdate = Partial<Omit<Note, "id" | "owner_id" | "created_at">>;
+export type NoteUpdate = Partial<Omit<Note, "id" | "created_at">>;

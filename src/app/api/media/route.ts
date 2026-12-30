@@ -1,16 +1,15 @@
 // src/app/api/media/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { MediaItemInsert } from '@/types/media.types';
 
 // GET all media items
 export async function GET(request: Request) {
-    const supabase = await createClient();
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const type = searchParams.get('type');
 
-    let query = supabase
+    let query = db
         .from('media_item')
         .select('*')
         .order('updated_at', { ascending: false });
@@ -26,7 +25,7 @@ export async function GET(request: Request) {
     const { data, error } = await query;
 
     if (error) {
-        console.error('Supabase fetch error:', error);
+        console.error('Database fetch error:', error);
         return NextResponse.json(
             { error: error.message },
             { status: 500 }
@@ -38,7 +37,6 @@ export async function GET(request: Request) {
 
 // POST - Create new media item
 export async function POST(request: Request) {
-    const supabase = await createClient();
     try {
         const body: MediaItemInsert = await request.json();
 
@@ -51,7 +49,6 @@ export async function POST(request: Request) {
         }
 
         const insertData: MediaItemInsert = {
-            // owner_id set by DB default
             title: body.title.trim(),
             type: body.type,
             status: body.status || 'planned',
@@ -72,14 +69,14 @@ export async function POST(request: Request) {
             anilist_id: body.anilist_id ?? null,
         };
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('media_item')
             .insert([insertData])
             .select()
             .single();
 
         if (error) {
-            console.error('Supabase insert error:', error);
+            console.error('Database insert error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }

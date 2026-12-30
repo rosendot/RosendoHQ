@@ -11,7 +11,6 @@ export type ItineraryType =
 
 export interface Trip {
   id: string;
-  owner_id: string;
   name: string;
   destination: string | null;
   start_date: string;
@@ -23,7 +22,6 @@ export interface Trip {
 
 export interface ItineraryItem {
   id: string;
-  owner_id: string;
   trip_id: string;
   at: string;
   type: ItineraryType;
@@ -34,7 +32,6 @@ export interface ItineraryItem {
 
 export interface TripEntry {
   id: string;
-  owner_id: string;
   trip_id: string;
   entry_date: string;
   content_md: string | null;
@@ -43,7 +40,6 @@ export interface TripEntry {
 
 export interface TripPackingItem {
   id: string;
-  owner_id: string;
   trip_id: string;
   item: string;
   qty: number | null;
@@ -55,7 +51,6 @@ export interface TripPackingItem {
 
 export interface TripExpense {
   id: string;
-  owner_id: string;
   trip_id: string;
   description: string;
   amount_cents: number;
@@ -68,7 +63,6 @@ export interface TripExpense {
 
 export interface TripDocument {
   id: string;
-  owner_id: string;
   trip_id: string;
   name: string;
   url: string | null;
@@ -77,20 +71,20 @@ export interface TripDocument {
   created_at: string;
 }
 
-export type TripInsert = Omit<Trip, "id" | "owner_id" | "created_at">;
+export type TripInsert = Omit<Trip, "id" | "created_at">;
 export type TripUpdate = Partial<TripInsert>;
 
-export type ItineraryItemInsert = Omit<ItineraryItem, "id" | "owner_id" | "created_at">;
+export type ItineraryItemInsert = Omit<ItineraryItem, "id" | "created_at">;
 export type ItineraryItemUpdate = Partial<ItineraryItemInsert>;
 
-export type TripEntryInsert = Omit<TripEntry, "id" | "owner_id" | "created_at">;
+export type TripEntryInsert = Omit<TripEntry, "id" | "created_at">;
 export type TripEntryUpdate = Partial<TripEntryInsert>;
 
-export type TripPackingItemInsert = Omit<TripPackingItem, "id" | "owner_id" | "created_at">;
+export type TripPackingItemInsert = Omit<TripPackingItem, "id" | "created_at">;
 export type TripPackingItemUpdate = Partial<TripPackingItemInsert>;
 
-export type TripExpenseInsert = Omit<TripExpense, "id" | "owner_id" | "created_at">;
+export type TripExpenseInsert = Omit<TripExpense, "id" | "created_at">;
 export type TripExpenseUpdate = Partial<TripExpenseInsert>;
 
-export type TripDocumentInsert = Omit<TripDocument, "id" | "owner_id" | "created_at">;
+export type TripDocumentInsert = Omit<TripDocument, "id" | "created_at">;
 export type TripDocumentUpdate = Partial<TripDocumentInsert>;

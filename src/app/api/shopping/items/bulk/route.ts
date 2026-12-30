@@ -1,10 +1,9 @@
 // src/app/api/shopping/items/bulk/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 // Bulk update items (for marking as complete)
 export async function PATCH(request: Request) {
-    const supabase = await createClient();
     try {
         const body = await request.json();
         const { itemIds, updates } = body;
@@ -26,14 +25,14 @@ export async function PATCH(request: Request) {
         }
         if (updates.last_purchased_at !== undefined) updateData.last_purchased_at = updates.last_purchased_at;
 
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('shopping_list_item')
             .update(updateData)
             .in('id', itemIds)
             .select();
 
         if (error) {
-            console.error('Supabase bulk update error:', error);
+            console.error('Database bulk update error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }
@@ -56,7 +55,6 @@ export async function PATCH(request: Request) {
 
 // Bulk delete items
 export async function DELETE(request: Request) {
-    const supabase = await createClient();
     try {
         const body = await request.json();
         const { itemIds } = body;
@@ -68,13 +66,13 @@ export async function DELETE(request: Request) {
             );
         }
 
-        const { error } = await supabase
+        const { error } = await db
             .from('shopping_list_item')
             .delete()
             .in('id', itemIds);
 
         if (error) {
-            console.error('Supabase bulk delete error:', error);
+            console.error('Database bulk delete error:', error);
             return NextResponse.json(
                 { error: error.message },
                 { status: 500 }

@@ -193,7 +193,6 @@ export default function HabitDetailPage() {
             const tempId = `temp-${Date.now()}`;
             const optimistic: HabitLog = {
                 id: tempId,
-                owner_id: '',
                 habit_id: habit.id,
                 log_date: date,
                 value: target,

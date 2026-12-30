@@ -1,14 +1,13 @@
 // src/app/api/car/maintenance/records/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { MaintenanceRecordInsert } from '@/types/car.types';
 
 export async function GET(request: Request) {
-    const supabase = await createClient();
     const { searchParams } = new URL(request.url);
     const vehicleId = searchParams.get('vehicleId');
 
-    let query = supabase
+    let query = db
         .from('maintenance_record')
         .select('*, maintenance_template(*)')
         .order('service_date', { ascending: false });
@@ -27,10 +26,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     const body: MaintenanceRecordInsert = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('maintenance_record')
         .insert([body])
         .select()

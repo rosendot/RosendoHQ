@@ -1,7 +1,6 @@
 // Habits & Goals Types
 export interface Habit {
   id: string;
-  owner_id: string;
   name: string;
   unit: string | null;
   target_value: number | null;
@@ -17,7 +16,6 @@ export interface Habit {
 
 export interface HabitLog {
   id: string;
-  owner_id: string;
   habit_id: string;
   log_date: string;
   value: number;
@@ -32,7 +30,6 @@ export type GoalProgressSource = "habit" | "manual";
 
 export interface Goal {
   id: string;
-  owner_id: string;
   name: string;
   target_value: number | null;
   current_value: number | null;
@@ -52,18 +49,18 @@ export type HabitInsert = Omit<Habit, "id" | "created_at"> & {
   created_at?: string;
 };
 
-export type HabitUpdate = Partial<Omit<Habit, "id" | "owner_id" | "created_at">>;
+export type HabitUpdate = Partial<Omit<Habit, "id" | "created_at">>;
 
 export type HabitLogInsert = Omit<HabitLog, "id" | "created_at"> & {
   id?: string;
   created_at?: string;
 };
 
-export type HabitLogUpdate = Partial<Omit<HabitLog, "id" | "owner_id" | "created_at">>;
+export type HabitLogUpdate = Partial<Omit<HabitLog, "id" | "created_at">>;
 
 export type GoalInsert = Omit<Goal, "id" | "created_at"> & {
   id?: string;
   created_at?: string;
 };
 
-export type GoalUpdate = Partial<Omit<Goal, "id" | "owner_id" | "created_at">>;
+export type GoalUpdate = Partial<Omit<Goal, "id" | "created_at">>;

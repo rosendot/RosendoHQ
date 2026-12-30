@@ -1,7 +1,7 @@
 // Shared constants, helpers, and form primitives for the media module.
 // Imported by the page (cards/rows) and the add/edit sheets.
 import { Film, Tv, Sparkles, ChevronDown } from "lucide-react";
-import type { MediaItem, MediaType, MediaStatus, MediaReminder } from "@/types/media.types";
+import type { MediaItem, MediaType, MediaStatus } from "@/types/media.types";
 
 /* ----------------------------- constants & maps ---------------------------- */
 
@@ -20,8 +20,6 @@ export const TYPES: Record<MediaType, { label: string; short: string; Icon: type
   show: { label: "TV", short: "TV", Icon: Tv },
   anime: { label: "Anime", short: "AN", Icon: Sparkles },
 };
-
-export const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // Maps a platform name fragment to a brand-colored badge. Mirrors the dispatcher.
 export function platformBadge(platform: string | null): { name: string; bg: string; fg: string } {
@@ -148,44 +146,6 @@ export function recency(updatedAt: string): string {
 export function yearOf(t: MediaItem): string {
   const d = t.started_at || t.completed_at || t.created_at;
   return d ? new Date(d).getFullYear().toString() : "";
-}
-
-function time12(t: string): string {
-  const [h, m] = t.split(":");
-  const hour = parseInt(h);
-  const ampm = hour >= 12 ? "PM" : "AM";
-  const display = hour % 12 || 12;
-  return `${display}:${m} ${ampm}`;
-}
-
-export function reminderLabel(r: MediaReminder): string {
-  return `${DAY_LABELS[r.day_of_week]} · ${time12(r.time_of_day)}`;
-}
-
-// ms until the next firing of a weekly reminder, computed in its own timezone.
-export function nextFireMs(r: MediaReminder, now: Date = new Date()): number {
-  try {
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: r.timezone,
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
-    const map: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-    const localDow = map[parts.weekday];
-    const hour = parts.hour === "24" ? 0 : parseInt(parts.hour);
-    const localMin = hour * 60 + parseInt(parts.minute);
-    const [th, tm] = r.time_of_day.split(":");
-    const targetMin = parseInt(th) * 60 + parseInt(tm);
-    let dayDiff = (r.day_of_week - localDow + 7) % 7;
-    const minDiff = targetMin - localMin;
-    if (dayDiff === 0 && minDiff <= 0) dayDiff = 7;
-    return dayDiff * 86_400_000 + minDiff * 60_000;
-  } catch {
-    return Number.POSITIVE_INFINITY;
-  }
 }
 
 /* ------------------------------- shared UI --------------------------------- */

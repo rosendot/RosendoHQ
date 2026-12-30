@@ -1,19 +1,18 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { InventoryItemInsert } from "@/types/inventory.types";
 
 // GET all inventory items
 export async function GET(request: Request) {
-  const supabase = await createClient();
   const { searchParams } = new URL(request.url);
   const search = searchParams.get("search");
   const category = searchParams.get("category");
   const location = searchParams.get("location");
 
-  let query = supabase.from("inventory_item").select("*").order("updated_at", { ascending: false });
+  let query = db.from("inventory_item").select("*").order("updated_at", { ascending: false });
 
   if (search) {
-    query = query.or(`name.ilike.%${search}%,notes.ilike.%${search}%`);
+    query = query.search(["name", "notes"], search);
   }
 
   if (category && category !== "all") {
@@ -27,7 +26,7 @@ export async function GET(request: Request) {
   const { data, error } = await query;
 
   if (error) {
-    console.error("Supabase fetch error:", error);
+    console.error("Database fetch error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -36,7 +35,6 @@ export async function GET(request: Request) {
 
 // POST - Create new inventory item
 export async function POST(request: Request) {
-  const supabase = await createClient();
   try {
     const body: InventoryItemInsert = await request.json();
 
@@ -55,10 +53,10 @@ export async function POST(request: Request) {
       notes: body.notes?.trim() || null,
     };
 
-    const { data, error } = await supabase.from("inventory_item").insert([insertData]).select().single();
+    const { data, error } = await db.from("inventory_item").insert([insertData]).select().single();
 
     if (error) {
-      console.error("Supabase insert error:", error);
+      console.error("Database insert error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 

@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { data, error } = await supabase.from("trip").select("*").eq("id", id).single();
+  const { data, error } = await db.from("trip").select("*").eq("id", id).single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 404 });
@@ -15,7 +14,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   const body = await request.json();
 
@@ -27,7 +25,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (body.status !== undefined) updateData.status = body.status;
   if (body.notes !== undefined) updateData.notes = body.notes?.trim() || null;
 
-  const { data, error } = await supabase.from("trip").update(updateData).eq("id", id).select().single();
+  const { data, error } = await db.from("trip").update(updateData).eq("id", id).select().single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
@@ -37,10 +35,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { error } = await supabase.from("trip").delete().eq("id", id);
+  const { error } = await db.from("trip").delete().eq("id", id);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });

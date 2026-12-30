@@ -1,6 +1,7 @@
 // src/app/api/media/search/route.ts
 // Title lookup for the add sheet. Proxies TMDB (movies/shows) and AniList (anime)
 // server-side so the TMDB token never reaches the browser.
+import { env } from "cloudflare:workers";
 import { NextResponse } from "next/server";
 import type { MediaType } from "@/types/media.types";
 
@@ -157,7 +158,7 @@ export async function GET(request: Request) {
     if (type === "anime") {
       return NextResponse.json(await searchAniList(q));
     }
-    const token = process.env.TMDB_READ_ACCESS_TOKEN;
+    const token = env.TMDB_READ_ACCESS_TOKEN;
     if (!token) {
       return NextResponse.json(
         { error: "TMDB_READ_ACCESS_TOKEN is not configured" },

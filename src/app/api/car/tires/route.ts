@@ -1,15 +1,14 @@
 // src/app/api/car/tires/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { TireSetInsert } from '@/types/car.types';
 
 export async function GET(request: Request) {
-    const supabase = await createClient();
     const { searchParams } = new URL(request.url);
     const vehicleId = searchParams.get('vehicleId');
     const status = searchParams.get('status');
 
-    let query = supabase
+    let query = db
         .from('tire_set')
         .select('*')
         .order('created_at', { ascending: false });
@@ -32,10 +31,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
     const body: TireSetInsert = await request.json();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
         .from('tire_set')
         .insert([body])
         .select()

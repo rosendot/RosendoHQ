@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { MealEntryInsert } from "@/types/nutrition.types";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("meal_entry")
     .select("*")
     .eq("meal_id", id)
@@ -17,7 +16,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient();
   const { id } = await params;
   const body: Omit<MealEntryInsert, "meal_id"> = await request.json();
 
@@ -25,7 +23,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "food_item_id or custom_name is required" }, { status: 400 });
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("meal_entry")
     .insert([{ ...body, meal_id: id }])
     .select()

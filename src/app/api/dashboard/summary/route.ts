@@ -3,7 +3,7 @@
 // a dozen module endpoints from the client, which meant a dozen waterfalls and
 // several 404s for routes that do not exist.
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export type DashboardSummary = {
   today: string;
@@ -62,25 +62,24 @@ function scheduledOn(
 }
 
 export async function GET() {
-  const supabase = await createClient();
   const today = iso(new Date());
 
   const [habitsRes, logsRes, mediaRes, booksRes, listsRes, itemsRes, wishRes, notesRes] =
     await Promise.all([
-      supabase.from("habit").select("id,name,category,period,every_n_days,anchor_date").eq("is_active", true),
-      supabase.from("habit_log").select("habit_id").eq("log_date", today),
-      supabase
+      db.from("habit").select("id,name,category,period,every_n_days,anchor_date").eq("is_active", true),
+      db.from("habit_log").select("habit_id").eq("log_date", today),
+      db
         .from("media_item")
         .select(
           "id,title,type,status,poster_url,current_season,current_episode,episodes_in_season,updated_at"
         ),
-      supabase
+      db
         .from("book")
         .select("id,title,author,status,cover_url,current_page,total_pages,updated_at"),
-      supabase.from("shopping_list").select("id,name"),
-      supabase.from("shopping_list_item").select("id,list_id,is_done"),
-      supabase.from("wishlist_item").select("id,status"),
-      supabase.from("note").select("id"),
+      db.from("shopping_list").select("id,name"),
+      db.from("shopping_list_item").select("id,list_id,is_done"),
+      db.from("wishlist_item").select("id,status"),
+      db.from("note").select("id"),
     ]);
 
   const habits = habitsRes.data ?? [];

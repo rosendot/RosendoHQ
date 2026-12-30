@@ -4,7 +4,6 @@ export type BookFormat = "physical" | "ebook" | "audiobook";
 
 export interface Book {
   id: string;
-  owner_id: string;
   title: string;
   author: string | null;
   status: BookStatus;
@@ -25,7 +24,6 @@ export interface Book {
 
 export interface ReadingLog {
   id: string;
-  owner_id: string;
   book_id: string;
   log_date: string;
   pages: number | null;
@@ -35,12 +33,11 @@ export interface ReadingLog {
 }
 
 export type BookInsert = Omit<Book, "id" | "created_at" | "updated_at">;
-export type BookUpdate = Partial<Omit<Book, "id" | "owner_id" | "created_at">>;
+export type BookUpdate = Partial<Omit<Book, "id" | "created_at">>;
 
-export type ReadingLogInsert = Omit<ReadingLog, "id" | "owner_id" | "created_at"> & {
-  owner_id?: string;
+export type ReadingLogInsert = Omit<ReadingLog, "id" | "created_at"> & {
 };
-export type ReadingLogUpdate = Partial<Omit<ReadingLog, "id" | "owner_id" | "created_at">>;
+export type ReadingLogUpdate = Partial<Omit<ReadingLog, "id" | "created_at">>;
 
 export interface Highlight {
   location: string;

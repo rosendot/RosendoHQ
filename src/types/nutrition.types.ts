@@ -4,7 +4,6 @@ export type MealName = "breakfast" | "lunch" | "dinner" | "snack";
 
 export interface FoodItem {
   id: string;
-  owner_id: string;
   name: string;
   serving_size: string | null;
   calories: number | null;
@@ -16,7 +15,6 @@ export interface FoodItem {
 
 export interface Meal {
   id: string;
-  owner_id: string;
   meal_date: string;
   name: MealName;
   created_at: string;
@@ -24,7 +22,6 @@ export interface Meal {
 
 export interface MealEntry {
   id: string;
-  owner_id: string;
   meal_id: string;
   food_item_id: string | null;
   custom_name: string | null;
@@ -38,7 +35,6 @@ export interface MealEntry {
 
 export interface NutritionTarget {
   id: string;
-  owner_id: string;
   start_date: string;
   end_date: string | null;
   calories: number | null;
@@ -49,7 +45,6 @@ export interface NutritionTarget {
 }
 
 export interface DailyMacros {
-  owner_id: string;
   day: string;
   calories: number;
   protein_g: number;
@@ -61,11 +56,11 @@ export interface DailyMacros {
   target_fat_g: number | null;
 }
 
-export type FoodItemInsert = Omit<FoodItem, "id" | "owner_id" | "created_at">;
+export type FoodItemInsert = Omit<FoodItem, "id" | "created_at">;
 export type FoodItemUpdate = Partial<FoodItemInsert>;
-export type MealInsert = Omit<Meal, "id" | "owner_id" | "created_at">;
+export type MealInsert = Omit<Meal, "id" | "created_at">;
 export type MealUpdate = Partial<MealInsert>;
-export type MealEntryInsert = Omit<MealEntry, "id" | "owner_id" | "created_at">;
+export type MealEntryInsert = Omit<MealEntry, "id" | "created_at">;
 export type MealEntryUpdate = Partial<Omit<MealEntryInsert, "meal_id">>;
-export type NutritionTargetInsert = Omit<NutritionTarget, "id" | "owner_id" | "created_at">;
+export type NutritionTargetInsert = Omit<NutritionTarget, "id" | "created_at">;
 export type NutritionTargetUpdate = Partial<NutritionTargetInsert>;

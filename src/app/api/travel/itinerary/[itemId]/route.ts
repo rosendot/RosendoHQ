@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ itemId: string }> }) {
-  const supabase = await createClient();
   const { itemId } = await params;
   const body = await request.json();
 
@@ -12,7 +11,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ it
   if (body.title !== undefined) updateData.title = body.title?.trim() || null;
   if (body.details !== undefined) updateData.details = body.details;
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("itinerary_item")
     .update(updateData)
     .eq("id", itemId)
@@ -27,10 +26,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ it
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ itemId: string }> }) {
-  const supabase = await createClient();
   const { itemId } = await params;
 
-  const { error } = await supabase.from("itinerary_item").delete().eq("id", itemId);
+  const { error } = await db.from("itinerary_item").delete().eq("id", itemId);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });

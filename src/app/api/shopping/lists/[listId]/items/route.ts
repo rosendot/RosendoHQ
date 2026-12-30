@@ -53,7 +53,7 @@ export async function POST(
             .insert([{
                 list_id: listId,
                 item_name: body.item_name.trim(),
-                quantity: body.quantity || null,
+                quantity: body.quantity || 1,
                 unit: body.unit?.trim() || null,
                 category: body.category?.trim() || null,
                 notes: body.notes?.trim() || null,

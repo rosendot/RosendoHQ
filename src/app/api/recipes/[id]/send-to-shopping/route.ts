@@ -25,7 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const shoppingItems = ingredients.map((ing) => ({
     list_id: listId,
     item_name: ing.name,
-    quantity: ing.quantity ?? null,
+    quantity: ing.quantity || 1,
     unit: ing.unit ?? null,
     category: ing.group_label ?? null,
     is_done: false,

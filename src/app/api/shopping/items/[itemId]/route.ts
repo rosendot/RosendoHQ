@@ -13,7 +13,7 @@ export async function PATCH(
         const updateData: Record<string, unknown> = {};
 
         if (body.item_name !== undefined) updateData.item_name = body.item_name.trim();
-        if (body.quantity !== undefined) updateData.quantity = body.quantity;
+        if (body.quantity !== undefined) updateData.quantity = body.quantity || 1;
         if (body.unit !== undefined) updateData.unit = body.unit?.trim() || null;
         if (body.category !== undefined) updateData.category = body.category?.trim() || null;
         if (body.notes !== undefined) updateData.notes = body.notes?.trim() || null;

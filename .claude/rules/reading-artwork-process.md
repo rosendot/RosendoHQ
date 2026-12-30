@@ -10,7 +10,7 @@ See `.claude/rules/reading-module.md` for the resulting architecture.
 
 ## TL;DR
 
-- Store **URLs, not images**. No Supabase Storage bucket, no uploads.
+- Store **URLs, not images**. No storage bucket, no uploads.
 - **Open Library** for everything — keyless, no signup, no rate-limit trouble.
 - **Google Books was evaluated and not used**: it returned `429` on every
   unauthenticated request from this machine. Open Library covered 10/10 covers,
@@ -19,18 +19,15 @@ See `.claude/rules/reading-module.md` for the resulting architecture.
 
 ## Schema
 
-One additive, all-nullable migration so every existing row stayed valid:
-
-| Migration | Columns |
-|-----------|---------|
-| `add_book_artwork_columns` | `cover_url text`, `description text`, `openlibrary_key text` |
+Three nullable columns on `book`, so every existing row stayed valid: `cover_url`,
+`description` and `openlibrary_key`.
 
 `cover_url` holds an absolute `covers.openlibrary.org` URL. `description` is the
 publisher blurb — **distinct from `notes`**, which is your own commentary and drives
 the on-hold/dropped reason callout. `openlibrary_key` is the work path
 (`/works/OL17930368W`).
 
-These columns are now part of `migrations/0001_initial.sql`.
+They are defined in `migrations/0001_initial.sql`.
 
 ## Which API, and why
 
@@ -53,8 +50,7 @@ season/episode counts to match on, so the signals are:
    `adapted`, `young adults`, `abridged`, `boxed set`, `journal`.
 4. Record the **gap to the runner-up**; a small gap means an uncertain pick.
 5. **Flag, don't auto-accept**: low score, small gap, or any scoring note → review by eye.
-6. Write in one guarded `update ... from (values ...)` with `where cover_url is null`,
-   so re-running is safe.
+6. Write in one bulk update guarded with `where cover_url is null`, so re-running is safe.
 
 ### Edition count is the best disambiguator
 
@@ -126,5 +122,3 @@ workbooks rank below the real book in the picker too.
 - `npx tsc --noEmit` + `npx eslint <changed files>` after code changes.
 - **Read the generated SQL before executing it.** Doing so caught three unusable
   descriptions and two unbalanced-quote bugs that all the programmatic checks missed.
-- **Do not run `npm run build`** — it fights the always-running `npm run dev` over
-  `.next/` on Windows.

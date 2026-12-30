@@ -1,827 +1,149 @@
-# RosendoHQ — Personal Life Management Platform
-
-A comprehensive full-stack application for managing all aspects of personal life, from shopping lists to media tracking, built with modern web technologies.
-
-## 🚀 Tech Stack
-
-### Core Framework
-* **Next.js** 15.5 App Router API, run by **vinext** on Vite 8, with TypeScript 5
-* **React** 19
-* **Tailwind CSS** 4 - Utility-first CSS framework
-* **Lucide React** 0.544.0 - Icon library
-
-### Backend & Database
-* **Cloudflare D1** - SQLite database, with the schema in `migrations/`
-* **Cloudflare Access** - Login
-
-### Development & Quality
-* **TypeScript** 5 with strict mode enabled
-* **ESLint** 9 with eslint-config-next
-* **Prettier** 3.6.2 with prettier-plugin-tailwindcss
-* **PostCSS** 4 for CSS processing
-
-### Monitoring & Deployment
-* **Sentry** - Error monitoring in the browser and the Worker
-* **Cloudflare Workers** - Hosting
-* Performance monitoring with 100% trace sampling
-
-## 🔗 Integration Ecosystem
-
-### Core Platform Connections ✅
-* **GitHub** ↔ **Sentry** - Source code integration and release tracking
-
-### Monitoring & Notifications ✅
-* **Sentry** ↔ **Discord** - Real-time error alerts and notifications
-* **Sentry** ↔ **GitHub** - Issue creation and commit tracking
-
-### Sentry Configuration ✅
-* **DSN**: `https://bedcd4d7ec8c8fd30e70515e22ea09cc@o4509970890227712.ingest.us.sentry.io/4509970900123648`
-* **Organization**: rosendot
-* **Project**: rosendohq
-* Coverage: browser and Worker
-
----
-
-## 📱 Application Features
-
-### 🏠 Dashboard (`/dashboard`)
-Central hub providing an overview of all modules with quick stats, upcoming items, and a module navigation grid.
-
-**Components:**
-* Module grid with color-coded cards
-* QuickStats component for key metrics
-* UpcomingItems timeline
-
----
-
-## 🟢 Fully Functional Modules (Live with Real Data)
-
-### 1. Shopping Lists — **LIVE** ✅
-
-**Status:** Production-ready with 87 items across 2 lists
-
-**Features:**
-* ✅ Multiple list management with sidebar navigation
-* ✅ Add/edit items with comprehensive details:
-  - Item name, quantity, unit (predefined dropdown)
-  - Category (predefined dropdown: Produce, Meat, Dairy, Bakery, Frozen, Pantry, Snacks, Beverages, Personal Care, Household, Other)
-  - Aisle location and store preference
-  - Priority rating (1-5 scale with color coding)
-  - Notes and needed-by date
-* ✅ **List Management**: Create, edit, and delete shopping lists from sidebar
-* ✅ Quick priority rating (click to set 1-5, click again to reset to default)
-* ✅ Priority-based category sorting (weighted by priority × 0.6 + item count × 0.4)
-* ✅ Mark items complete/incomplete with automatic timestamp
-* ✅ Bulk operations:
-  - Long-press (500ms) to enter selection mode
-  - Select multiple items with tap
-  - Bulk complete, uncomplete, or delete
-  - "Select All" buttons for active and completed sections
-* ✅ **Sorting options**: By Category (default), Priority, Name, Date
-* ✅ Advanced filtering:
-  - Real-time search across item names and notes
-  - Category filter dropdown
-  - Combined category + search filtering
-* ✅ Smart organization:
-  - Active items grouped by category with headers (category view)
-  - Flat sorted list (other sort modes)
-  - Categories sorted by weighted score (priority + item count)
-  - Items sorted by priority > name within categories
-  - Completed items in flat list with purchase date
-* ✅ Delete confirmation modals
-* ✅ Performance optimizations:
-  - Parallel loading of all lists and items on mount
-  - Client-side list switching (no API calls)
-  - Selective refresh after modifications
-  - Bulk API operations (single call for multiple items)
-
-**Database:** `shopping_list`, `shopping_list_item`
-
-**API Endpoints:**
-* `GET/POST /api/shopping/lists` - Manage shopping lists
-* `GET/PATCH/DELETE /api/shopping/lists/[listId]` - Individual list operations
-* `GET/POST /api/shopping/lists/[listId]/items` - Manage list items
-* `GET/PATCH/DELETE /api/shopping/items/[itemId]` - Individual item operations
-* `PATCH/DELETE /api/shopping/items/bulk` - Bulk operations
-
-**Remaining:**
-* [ ] CSV import/export
-
----
-
-### 2. Wishlist — **LIVE** ✅
-
-**Status:** Production-ready with 3 items
-
-**Features:**
-* ✅ Grid view with comprehensive item details
-* ✅ Category and status filtering (wanted, considering, on_hold, purchased, declined)
-* ✅ Sorting options: Priority, Price, Date, Title (ascending/descending)
-* ✅ Priority system (1-5 scale with color coding)
-* ✅ **Quick Actions** (inline, no modal needed):
-  - Quick status dropdown on each card
-  - Quick priority selector (1-5 buttons) on each card
-* ✅ URL links for items
-* ✅ Purchase tracking with timestamps
-* ✅ Multi-currency price support (stored as cents)
-* ✅ Product details: vendor, brand, color, size, image URL
-* ✅ Add/edit/delete functionality with modals
-* ✅ Real-time search across titles, notes, and brand
-* ✅ Shared TypeScript types from `database.types.ts`
-
-**Database:** `wishlist_item`
-
-**API Endpoints:**
-* `GET/POST /api/wishlist` - List and create items
-* `GET/PUT/DELETE /api/wishlist/[id]` - Individual item operations
-
-**Remaining:**
-* [ ] CSV import/export
-* [ ] Price tracking history
-
----
-
-### 3. Media Tracker — **LIVE** ✅
-
-**Status:** Production-ready with 122 items
-
-**Features:**
-* ✅ Multi-type support (Movies, TV Shows, Anime)
-* ✅ Status tracking (Planned, Watching, Completed, On Hold, Dropped)
-* ✅ Rating system (1-5 stars with quick rating buttons)
-* ✅ Progress tracking:
-  - Episode and season tracking for TV shows
-  - Current episode / total episodes display
-  - Episodes per season tracking
-* ✅ Platform badges with brand colors:
-  - Netflix (red), Disney+ (blue), Hulu (green), Amazon Prime (teal)
-  - HBO Max, Apple TV+, Crunchyroll, and more
-* ✅ Type filter tabs (All, Anime, Shows, Movies)
-* ✅ Status filter dropdown
-* ✅ Add/edit/delete functionality
-* ✅ Grid view with hover effects
-* ✅ Real-time search
-
-**Database:** `media_item`, `media_log`
-
-**API Endpoints:**
-* `GET /api/media` - Query items (supports `?status=*` and `?type=*`)
-* `POST /api/media` - Create item
-* `GET/PUT/DELETE /api/media/[id]` - Individual item operations
-
-**Views:** `v_media_episodes_per_week`
-
-**Remaining:**
-* [ ] Progress logging UI
-* [ ] Episode history tracking
-* [ ] CSV import/export
-
----
-
-### 4. Car Tracker — **LIVE** ✅
-
-**Status:** Production-ready with tabbed interface (1 vehicle, 15 templates, 2 records)
-
-**Features:**
-* ✅ **Tabbed Interface**: Dashboard, Maintenance, Fuel, Tires, Incidents
-* ✅ **Dashboard Tab**:
-  - Alerts for expiring insurance, registration, inspection, emissions (30-day warnings)
-  - Quick stats: Current mileage, Avg MPG, Service count, Spending (YTD/all-time), Active tires
-  - Recent activity feed (last 5 maintenance records)
-  - Upcoming maintenance section
-  - Vehicle summary with all dates
-* ✅ **Vehicle management**:
-  - Add/edit/delete vehicles
-  - Track make, model, year, VIN, license plate
-  - Purchase details (date, price, mileage)
-  - Insurance information with renewal date
-  - Registration state and expiration date
-  - Inspection and emissions expiration dates
-  - Vehicle status (active, sold, etc.)
-* ✅ **Maintenance Tab**:
-  - Maintenance records filtered by record_type
-  - Quick add from templates dropdown
-  - Service records with timeline view
-  - Cost tracking (parts + labor)
-  - Vendor history and warranty work indicator
-  - Next due date/mileage calculations
-  - DIY maintenance flag
-* ✅ **Fuel Tab**:
-  - Fuel log management with add/edit/delete
-  - Auto-calculated MPG and price per gallon
-  - Stats: Avg MPG, Total gallons, Total spent, Avg $/gallon
-  - Station and fuel type tracking
-  - Full tank indicator
-* ✅ **Tires Tab**:
-  - Tire set management (brand, model, size)
-  - Status tracking: active, removed, sold, disposed
-  - Purchase info and mileage tracking
-  - Tread depth monitoring (initial/current)
-  - Quick status change buttons
-* ✅ **Incidents Tab**:
-  - Track incidents, tickets, tolls, parking, other expenses
-  - Type filter tabs
-  - At-fault and insurance claim tracking
-  - Cost and date tracking
-* ✅ Delete confirmation modals throughout
-* ✅ Odometer logging
-
-**Database:** `vehicle`, `odometer_log`, `maintenance_template`, `maintenance_record`, `fuel_log`, `tire_set`
-
-**API Endpoints:**
-* `GET/POST /api/car/vehicles` - Manage vehicles
-* `GET/PUT/DELETE /api/car/vehicles/[id]` - Individual vehicle operations
-* `GET/POST /api/car/odometer` - Odometer logs
-* `GET/PATCH/DELETE /api/car/odometer/[id]` - Individual odometer operations
-* `GET/POST /api/car/fuel` - Fuel entries
-* `GET/PATCH/DELETE /api/car/fuel/[id]` - Individual fuel operations
-* `GET/POST /api/car/maintenance/records` - Maintenance records
-* `GET/PUT/DELETE /api/car/maintenance/records/[id]` - Individual records
-* `GET/POST /api/car/maintenance/templates` - Maintenance templates
-* `GET/POST /api/car/tires` - Tire sets
-* `GET/PATCH/DELETE /api/car/tires/[id]` - Individual tire operations
-
-**Views:** `v_vehicle_last_odo`, `v_maintenance_next_due`, `v_vehicle_alerts`, `v_fuel_efficiency`
-
-**Remaining:**
-* [ ] Service history charts
-* [ ] CSV import/export
-
----
-
-### 5. Reading Tracker — **LIVE** ✅
-
-**Status:** Partial data (2 books)
-
-**Features:**
-* ✅ Book status tracking (Planned, Reading, Finished, On Hold, Dropped)
-* ✅ Rating system (1-5 stars with quick rating)
-* ✅ Format filtering (Physical, eBook, Audiobook)
-* ✅ **Sorting options**: Newest/Oldest, Title A-Z/Z-A, Author A-Z, Rating High-Low, Progress High-Low
-* ✅ Progress tracking:
-  - Current page / total pages
-  - Progress percentage display
-  - Start and completion date tracking
-* ✅ **Book Detail Page** (`/reading/[bookId]`):
-  - Dedicated page for each book (click card to navigate)
-  - View mode (default) with all book info displayed read-only
-  - Edit mode toggle via Edit icon in header
-  - Delete with confirmation → redirects to main page
-  - Back navigation to reading tracker
-* ✅ **Reading Log** (track daily reading sessions):
-  - Log date, pages read, minutes spent
-  - Session notes
-  - View reading history per book
-  - Add/delete log entries from detail page
-* ✅ **Book Highlights**:
-  - Add quotes/highlights with location reference
-  - Store highlights as JSON array
-  - Add/delete highlights from detail page
-  - Yellow accent styling for highlight cards
-* ✅ Simple Add Book modal on main page
-* ✅ Clickable book cards (navigate to detail page)
-* ✅ Carousel view grouped by status
-* ✅ Status filter dropdown
-* ✅ Delete confirmation modal
-* ✅ Real-time search
-
-**Database:** `book`, `reading_log`
-
-**API Endpoints:**
-* `GET /api/books` - Query books (supports `?status=*` and `?format=*`)
-* `POST /api/books` - Create book
-* `GET/PATCH/DELETE /api/books/[id]` - Individual book operations
-* `GET/POST /api/books/[id]/logs` - Reading log entries for a book
-* `GET/PATCH/DELETE /api/books/logs/[logId]` - Individual log operations
-
-**Views:** `v_reading_pace_week`
-
-**Remaining:**
-* [ ] Reading statistics and charts
-* [ ] CSV import/export
-
----
-
-### 6. Habits & Goals — **LIVE** ✅
-
-**Status:** Production-ready, habit-centric UX, mobile-first (30 habits, 0 logs, 0 goals)
-
-**Features:**
-* ✅ **Two-tab interface**: Habits, Goals (Manage merged into Habits — edit/delete inline on each row)
-* ✅ **Habits Tab** — habit-centric master list (no date scrubbing):
-  - Sticky date header always shows today's date + today/week progress mini-bars
-  - Filter chips: All / Scheduled today / Done today / Pending today / Inactive (each with count badge)
-  - Habits grouped by category (Oral Care, Beard Care, Hair Care, Shower, Body Care, Supplements, Exercise, Mindfulness, Productivity, Other)
-  - Per row: name (links to detail page), cadence badge ("Daily" / "Every 3d"), period label (morning/midday/evening), streak (🔥), 14-day strip with weekday letters and today ringed in blue, edit / delete / log-details buttons
-  - Click any cell on the strip to mark that day done/undone (optimistic update, no refetch)
-* ✅ **Habit Detail Page** (`/habits/[habitId]`):
-  - 90-day GitHub-style heatmap with weekday labels, click cells to toggle
-  - Stats: current streak, longest streak (90d), completion %, total logs
-  - Recent logs list (last 30) with date / time / mood / note / value, edit any
-  - Inline "Log today" button
-* ✅ **Add/Edit Habit Modals**:
-  - Name, category, period (morning/midday/evening)
-  - Unit + target_per_day
-  - **Repeat every N days** (single integer — 1 = daily, 2 = every other day, 7 = weekly)
-  - Sort order for custom ordering
-  - Active/inactive toggle (edit only)
-* ✅ **Habit Log Modal**:
-  - Value input with target display
-  - Time of day picker
-  - Mood selector (5 emoji scale: 😫😕😐🙂😄)
-  - Note textarea
-* ✅ **Goal tracking** with full CRUD:
-  - Goal name, target value, unit, category
-  - Progress tracking (current vs. target)
-  - Status (Active, Completed, On Hold, Abandoned)
-  - Start date and due date
-  - **Progress source**: Manual or Habit-linked. Linked goals auto-sync `current_value` via DB triggers.
-  - Auto-set completed_at when marking complete
-* ✅ **Mobile-first responsive**: stacked cards on phone (name/actions on top, strip on its own line), horizontal layout on desktop
-* ✅ Header buttons for Add Habit + Add Goal
-* ✅ Delete confirmation modals for both habits and goals
-
-**Database:** `habit`, `habit_log`, `goal`
-* `habit.every_n_days` (INT, default 1) + `habit.anchor_date` (DATE, default today) replaced the old `schedule` JSONB
-* `habit.period` replaced the old `habit.time_of_day` (disambiguated from `habit_log.time_of_day` which is a real Postgres `time`)
-* `habit.target_per_day` lifted out of the JSONB to a top-level numeric column
-
-**Triggers:**
-* `habit_log_sync_goal` — keeps `goal.current_value` in sync for habit-linked goals on log insert/update/delete
-* `goal_sync_on_link` — backfills `current_value` from existing logs when a goal is first linked to a habit
-
-**Indexes:**
-* `idx_habit_log_owner_date` — hot path for `?date=` lookups
-* `idx_habit_log_owner_habit` — for `?habit_id=` filter and goal-sync trigger
-* `idx_goal_owner_habit` (partial WHERE habit_id IS NOT NULL) — trigger goal lookup
-
-**API Endpoints:**
-* `GET/POST /api/habits` — Manage habits. GET filters `is_active=true` by default; pass `?include_inactive=true` for all
-* `GET/PATCH/DELETE /api/habits/[id]` — Individual habits
-* `GET/POST /api/habits/logs` — Habit logs (`?date=YYYY-MM-DD`, `?start_date=...&end_date=...`, or `?habit_id=...`)
-* `GET/PATCH/DELETE /api/habits/logs/[id]` — Individual logs
-* `GET/POST /api/habits/goals` — Goal management
-* `GET/PATCH/DELETE /api/habits/goals/[id]` — Individual goals
-
-**Views:** `v_habit_daily_totals`, `v_goal_progress`
-
-**Remaining:**
-* [ ] CSV import/export
-
----
-
-### 7. House Tracker — **LIVE** ✅
-
-**Status:** Production-ready with 1 property, 7 areas, 6 chore templates
-
-**Features:**
-* ✅ Property management with full address details
-* ✅ Room/area organization by floor and type
-* ✅ Maintenance task tracking:
-  - Status (pending, scheduled, in_progress, completed, skipped, cancelled)
-  - DIY flag and contractor assignment
-  - Cost tracking with vendor history
-* ✅ Recurring chore templates:
-  - Interval in days or months
-  - Priority levels (1-5)
-  - Category organization
-  - Create tasks from templates
-* ✅ Supply inventory:
-  - Stock levels with min quantity alerts
-  - Purchase and usage tracking
-* ✅ Appliance tracking with warranty info
-* ✅ Contractor management with ratings
-* ✅ Utility bill tracking
-* ✅ Home improvement projects with tasks
-* ✅ Document storage (warranties, manuals, receipts)
-* ✅ Tabbed interface: Dashboard, Maintenance, Supplies, Appliances, Projects, Utilities, Contractors, Documents
-
-**Database:** `home_property`, `home_area`, `home_appliance`, `home_contractor`, `home_maintenance_template`, `home_maintenance_record`, `home_supply_item`, `home_supply_stock`, `home_supply_purchase`, `home_supply_usage`, `home_utility_bill`, `home_project`, `home_project_task`, `home_document`
-
-**API Endpoints:**
-* `GET/POST /api/house/properties` - Manage properties
-* `GET/PUT/DELETE /api/house/properties/[id]` - Individual property operations
-* `GET/POST /api/house/areas` - Manage areas/rooms
-* `GET/PUT/DELETE /api/house/areas/[id]` - Individual area operations
-* `GET/POST /api/house/appliances` - Manage appliances
-* `GET/POST /api/house/contractors` - Manage contractors
-* `GET/POST /api/house/maintenance/templates` - Recurring chore templates
-* `GET/POST /api/house/maintenance/records` - Maintenance tasks
-* `GET /api/house/maintenance/upcoming` - Upcoming maintenance
-* `GET/POST /api/house/supplies/items` - Supply catalog
-* `GET/POST /api/house/supplies/stock` - Stock levels
-* `GET/POST /api/house/supplies/purchases` - Purchase history
-* `GET/POST /api/house/supplies/usage` - Usage tracking
-* `GET/POST /api/house/utilities` - Utility bills
-* `GET/POST /api/house/projects` - Home projects
-* `GET/POST /api/house/projects/[id]/tasks` - Project tasks
-* `GET/POST /api/house/documents` - Documents
-
-**Remaining:**
-* [ ] CSV import/export
-* [ ] Next-due maintenance calculations view
-
----
-
-### 8. Inventory — **LIVE** ✅
-
-**Features:**
-* ✅ Item grid with images
-* ✅ Category and location filtering
-* ✅ Total value calculations
-* ✅ Purchase date and quantity tracking
-* ✅ Search functionality
-
-**Database:** `inventory_item`
-
-**API Endpoints:**
-* `GET/POST /api/inventory` - List and create items (supports `?search=*`, `?category=*`, `?location=*`)
-* `GET/PATCH/DELETE /api/inventory/[id]` - Individual item operations
-
-**Remaining:**
-* [ ] CSV import/export
-
----
-
-### 9. Notes / Knowledge Base — **LIVE** ✅
-
-**Features:**
-* ✅ Note list with grid view
-* ✅ Real-time search
-* ✅ Tag-based filtering
-* ✅ Markdown editor support
-* ✅ Created/updated timestamps
-* ✅ Pinned notes
-
-**Database:** `note` (with full-text search)
-
-**Views:** `note_search`
-
-**API Endpoints:**
-* `GET/POST /api/notes` - List and create notes (supports `?search=*`, `?category=*`)
-* `GET/PATCH/DELETE /api/notes/[id]` - Individual note operations
-
-**Remaining:**
-* [ ] Markdown/CSV import/export
-
----
-
-### 10. Travel Planner — **LIVE** ✅
-
-**Features:**
-* ✅ Trip management with status (Planning, Upcoming, Active, Completed)
-* ✅ Itinerary timeline with event types
-* ✅ Packing checklist with progress tracking
-* ✅ Expense tracking
-* ✅ Document storage
-* ✅ Journal entries with date tracking
-* ✅ Location and date range tracking
-
-**Database:** `trip`, `itinerary_item`, `trip_entry`, `trip_packing_item`, `trip_expense`, `trip_document`
-
-**Views:** `v_trip_expense_summary`, `v_trip_checklist_progress`
-
-**API Endpoints:**
-* `GET/POST /api/travel/trips` - List and create trips
-* `GET/PATCH/DELETE /api/travel/trips/[id]` - Individual trip operations
-* `GET/POST /api/travel/trips/[id]/itinerary` - Itinerary items
-* `GET/POST /api/travel/trips/[id]/packing` - Packing items
-* `GET/POST /api/travel/trips/[id]/expenses` - Expenses
-* `GET/POST /api/travel/trips/[id]/documents` - Documents
-* `GET/POST /api/travel/trips/[id]/entries` - Journal entries
-
-**Remaining:**
-* [ ] CSV import/export
-
----
-
-### 11. Nutrition Tracker — **COMPLETE** 🟢
-
-**Features:**
-* Daily macro tracking (Calories, Protein, Carbs, Fat) per entry
-* Meal type organization (Breakfast, Lunch, Dinner, Snacks) — auto-creates meal row on first entry per slot
-* Two entry modes: custom one-off or pick from `food_item` library (with optional "save to library" on custom)
-* Servings multiplier — frontend stores already-multiplied per-entry totals
-* Daily macro targets via `nutrition_target` (single active row, PATCH-on-update)
-* Macro + calorie progress bars vs. active target
-* Date selector drives the whole page
-
-**Tables:** `food_item`, `meal`, `meal_entry`, `nutrition_target`
-
-**Views:** `v_daily_macros`, `v_daily_macros_vs_target`
-
-**API Routes:** `/api/nutrition/foods`, `/api/nutrition/meals`, `/api/nutrition/meals/[id]/entries`, `/api/nutrition/entries/[id]`, `/api/nutrition/targets`, `/api/nutrition/daily`
-
----
-
-## 🎨 UI/UX Features
-
-### Navigation
-* **Responsive Sidebar** with:
-  - 5 grouped navigation sections:
-    1. Overview (Dashboard)
-    2. Shopping & Lists (Shopping, Wishlist)
-    3. Home & Assets (House, Inventory, Car)
-    4. Personal Growth (Library/Reading, Media, Habits & Goals, Recipes, Nutrition)
-    5. Planning (Travel, Notes)
-  - Desktop: Hover to expand labels
-  - Mobile: Swipeable drawer (left-edge swipe to open, swipe-left to close)
-  - Active route highlighting with purple accent
-  - Import/Export button in footer
-
-### Design System
-* **Dark theme** with gray-950 background
-* **Color-coded modules** for visual distinction
-* **Responsive layouts** with Tailwind CSS
-* **Icon library** from Lucide React
-* **Touch-friendly** UI with mobile optimizations
-* **Modal-based** forms for add/edit operations
-* **Confirmation dialogs** for destructive actions
-
-### Mobile Optimizations
-* Swipe gesture support for sidebar
-* Responsive grid layouts
-* Touch-friendly buttons (larger hit areas)
-* Long-press selection mode (500ms)
-* Mobile-optimized inputs and dropdowns
-
----
-
-## 🗄️ Database Architecture
-
-### Active Tables (30+)
-All tables created and ready. 15 actively used, 15+ ready for future features.
-
-**Shopping & Lists:**
-* `shopping_list`, `shopping_list_item`
-* `wishlist_item`
-* `inventory_item`
-
-**Media & Reading:**
-* `media_item`, `media_log`
-* `book`, `reading_log`
-
-**Car Tracking:**
-* `vehicle`, `odometer_log`, `fuel_log`
-* `maintenance_template`, `maintenance_record`
-
-**House Management:**
-* `home_property`, `home_area`, `home_appliance`
-* `home_maintenance_template`, `home_maintenance_record`
-* `home_supply_item`, `home_supply_stock`, `home_supply_purchase`, `home_supply_usage`
-
-**Habits & Goals:**
-* `habit`, `habit_log`, `goal`
-
-**Travel:**
-* `trip`, `itinerary_item`, `trip_entry`
-
-**Nutrition:**
-* `food_item`, `meal`, `meal_entry`, `nutrition_target`, `recipe`
-
-**Notes:**
-* `note` (with full-text search capability)
-
-### Shared Infrastructure
-* **Tag system**: `tag`, `tag_map` (supports all modules)
-* **File storage**: `file` table for attachments
-* **Import/Export**: `import_run`, `import_error`, `import_mapping_preset`
-
-### Database Views
-Materialized views for optimized queries:
-* `v_media_episodes_per_week`
-* `v_vehicle_last_odo`
-* `v_maintenance_next_due`
-* `v_reading_pace_week`
-* `v_habit_daily_totals`
-* `v_goal_progress`
-* `v_home_maintenance_next_due`
-* `v_home_supply_usage_month`
-* `v_daily_macros`
-* `v_daily_macros_vs_target`
-* `note_search` (FTS view)
-
----
-
-## 📊 Current Live Data
-
-* **Shopping Lists**: 2 lists, 87 items
-* **Wishlist**: 3 items
-* **Media Tracker**: 122 items
-* **Car Tracker**: 1 vehicle, 15 templates, 2 records, 1 odometer log
-* **Reading Tracker**: 2 books
-* **Habits**: Backend connected, needs data entry
-* **House Tracker**: 1 property (Brellon Townhome), 7 areas, 6 chore templates
-
-**Total Items Tracked**: 265+ across all modules
-
----
-
-## 🚧 Development Roadmap
-
-### Priority 1: Expand Usage of Active Modules
-* [ ] Continue daily use of Shopping, Wishlist, and Media
-* [ ] Add more vehicles and maintenance records to Car Tracker
-* [ ] Add more books to Reading Tracker
-* [ ] Populate Habits & Goals with daily tracking
-* [ ] Implement CSV import/export for active modules
-
-### Priority 2: Connect Next Backend Module
-* [✅] **House** - Maintenance and supply tracking (COMPLETE)
-* [✅] **Nutrition** - Daily macro tracking (COMPLETE)
-
-### Priority 3: Import/Export Framework
-* [ ] Implement validation and preview before import
-* [ ] Create "Export All" functionality
-* [ ] Add detailed error handling and reporting
-
-### Priority 4: Dashboard Integration
-* [ ] Connect dashboard stats to real data across modules
-* [ ] Build recent activity feed aggregation
-* [ ] Implement upcoming items timeline
-* [ ] Add global search across all modules
-
-### Priority 5: Advanced Features
-* [ ] Real-time collaboration on shared lists
-* [ ] Mobile app with offline support
-* [ ] Barcode scanning for shopping/inventory
-* [ ] Recipe integration with shopping lists
-* [ ] Analytics dashboards for habits and media consumption
-* [ ] API integrations (delivery services, streaming platforms)
-
----
-
-## 🛠️ Available Scripts
+# RosendoHQ
+
+A private web app for managing one person's daily life: shopping, home, car, habits, reading, media, recipes, meals, travel and notes. It runs on Cloudflare, works on phones and desktops, and has a single user.
+
+Personal finances are deliberately left out. They are handled in Monarch.
+
+## Modules
+
+| Module | Path | What it does |
+|--------|------|--------------|
+| **Dashboard** | `/dashboard` | Today's habits, shows in progress, books on the shelf and open shopping items, with links to every module |
+| **Shopping** | `/shopping` | Multiple lists, items grouped by category, 1-5 priority, To Buy / Bought views, bulk actions |
+| **Wishlist** | `/wishlist` | Things to buy, with status, priority, price in several currencies, and quick edits on each card |
+| **House** | `/house` | Properties, rooms, appliances and warranties, chores with recurring templates, supplies, utility bills, projects, contractors, documents |
+| **Inventory** | `/inventory` | Possessions by category and location, with quantity, purchase price and date |
+| **Car** | `/car` | Vehicles, maintenance, fuel and MPG, tires, incidents, and alerts for expiring insurance, registration and inspections |
+| **Library** | `/reading` | Books by status, reading sessions, highlights, and covers from Open Library |
+| **Media** | `/media` | Movies, TV and anime by status, with episode progress, ratings, watch history, and posters from TMDB and AniList |
+| **Habits & Goals** | `/habits` | Habits that repeat every N days, streaks, a 90-day heatmap, and goals that can follow a habit |
+| **Recipes** | `/recipes` | Ingredients and steps, a full-screen cook mode, a cook log, and sending ingredients to a shopping list |
+| **Nutrition** | `/nutrition` | Meals and macros per day against daily targets, with a reusable food library |
+| **Travel** | `/travel` | Trips with itinerary, packing checklist, expenses, documents and journal |
+| **Notes** | `/notes` | A markdown vault with categories, tags, pinning, and `.md` upload and download |
+
+Each module's pages, API routes, tables and design decisions are documented in [`.claude/rules/`](.claude/rules/), one `<module>-module.md` file per module.
+
+## Tech stack
+
+| Part | Technology |
+|------|------------|
+| Framework | Next.js 15.5 App Router API, run by [vinext](https://github.com/cloudflare/vinext) on Vite 8 |
+| Language and UI | TypeScript 5 (strict), React 19, Tailwind CSS 4, Lucide icons |
+| Hosting | Cloudflare Workers |
+| Database | Cloudflare D1 (SQLite) |
+| Login | Cloudflare Access |
+| Error monitoring | Sentry, in the browser and the Worker, production builds only |
+| Code quality | ESLint 9, Prettier 3.6 |
+
+## How it fits together
+
+```
+Browser → Cloudflare Access (sign-in) → Worker (checks the Access token) → pages and /api routes → D1
+```
+
+- **Login.** Cloudflare Access is the only login. The app has no login page and no user table. [`worker/access.ts`](worker/access.ts) checks the Access token on every request that reaches the Worker and refuses anything without a valid one. Only the built static files under `/_next/static/` skip that check.
+- **Data.** Pages call the REST routes in [`src/app/api/`](src/app/api/), which reach D1 through a small query layer in [`src/lib/db/`](src/lib/db/).
+- **Artwork.** Posters and covers are stored as links to the TMDB, AniList and Open Library image servers. No images are uploaded or stored.
+
+## Running it locally
+
+You need Node 22.19 or newer.
 
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm start            # Preview the production build locally
-npm run deploy       # Build and deploy to Cloudflare (pushes to main deploy on their own)
-npm run lint         # Run ESLint
-npm run format       # Format code with Prettier
+npm install
+npx cf d1 migrations apply <database id> --local   # creates the local database
+npm run dev                                        # http://localhost:3000
 ```
 
----
+The database id is in [`cloudflare.config.ts`](cloudflare.config.ts). The local database is separate from the live one, starts empty, and is kept in `.cloudflare/state`. There is no login on the dev server.
 
-## 📂 Project Structure
-
-```
-rosendohq/
-├── src/
-│   ├── app/                      # Next.js App Router
-│   │   ├── dashboard/            # Dashboard hub page
-│   │   ├── shopping/             # Shopping lists module
-│   │   ├── wishlist/             # Wishlist module
-│   │   ├── media/                # Media tracker module
-│   │   ├── car/                  # Car tracker module
-│   │   │   └── components/       # Tab components (Dashboard, Maintenance, Fuel, Tires, Incidents)
-│   │   ├── reading/              # Reading tracker module
-│   │   ├── habits/               # Habits & Goals module
-│   │   ├── house/                # House tracker module
-│   │   ├── inventory/            # Inventory module
-│   │   ├── notes/                # Notes/KB module
-│   │   ├── travel/               # Travel planner module
-│   │   ├── nutrition/            # Nutrition tracker
-│   │   ├── api/                  # API routes
-│   │   │   ├── shopping/         # Shopping API
-│   │   │   ├── wishlist/         # Wishlist API
-│   │   │   ├── media/            # Media API
-│   │   │   ├── books/            # Books API
-│   │   │   ├── car/              # Car API
-│   │   │   ├── habits/           # Habits API
-│   │   │   └── house/            # House Tracker API
-│   │   ├── layout.tsx            # Root layout with sidebar
-│   │   └── page.tsx              # Home page
-│   ├── components/               # Reusable UI components
-│   │   ├── dashboard/            # Dashboard components
-│   │   └── Sidebar.tsx           # Navigation sidebar
-│   ├── lib/                      # Utilities and database client
-│   │   └── db/                   # D1 query layer
-│   ├── types/                    # TypeScript type definitions
-│   └── instrumentation.ts        # Sentry instrumentation
-├── worker/                       # Worker entry: login check
-├── migrations/                   # D1 schema
-├── public/                       # Static assets
-├── cloudflare.config.ts          # Cloudflare Worker, database and secrets
-├── vite.config.ts                # Vite and vinext
-├── next.config.ts                # Next.js configuration
-├── tailwind.config.ts            # Tailwind CSS config
-├── tsconfig.json                 # TypeScript config
-└── package.json                  # Dependencies
-```
-
----
-
-## 🔐 Environment Variables
-
-Local environment variables (`.env.local`):
+Movie and TV search needs a free TMDB token in `.env.local`:
 
 ```bash
-TMDB_READ_ACCESS_TOKEN=your_tmdb_token
+TMDB_READ_ACCESS_TOKEN=your_token
 ```
 
-`TEAM_DOMAIN` and `POLICY_AUD` (Cloudflare Access) are also needed in production.
+Anime and book search work without one.
 
----
+### Scripts
 
-## 📈 Recent Updates
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Start the dev server on port 3000 |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build locally. It answers 403, because it requires an Access token |
+| `npm run deploy` | Build and deploy by hand |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Format the code with Prettier |
+| `npx tsc --noEmit` | Check types |
 
-**Latest Features (Last 30 commits):**
-* **Habits & Goals Overhaul**: Full CRUD with Add/Edit/Delete modals, enhanced logging with mood/time/notes, goal status management with habit-linking
-* Refined UI spacing and sizing for media and shopping pages
-* Removed stats sections for cleaner page layouts
-* Refactored BookCard action buttons UI
-* Added delete confirmation modals across modules
-* Added book highlights feature to reading tracker
-* Implemented quick priority rating (1-5 scale) for shopping items
-* Added media type filter tabs (anime, show, movie)
-* Enhanced vehicle management with stats display
-* Added season and episode tracking for TV shows
-* Implemented platform badges with brand colors
-* Mobile optimization with swipe support for sidebar
-* Category-based grouping for shopping lists
-* Bulk operations with selection mode
-* Habits page redesign with stats section
+## Deploying
 
----
+A push to `main` builds and deploys the live app through Cloudflare Workers Builds. If the build fails, the previous version stays live. Other branches are not deployed.
 
-## 📝 CSV Import/Export Headers Reference
+**Database changes are not part of the deploy.** Add a new numbered file to [`migrations/`](migrations/), update [`src/lib/db/columns.ts`](src/lib/db/columns.ts) to match, then apply the migration before pushing the code that needs it:
 
-### Shopping Lists
-* **Lists**: `name,notes`
-* **Items**: `list,itemName,quantity,unit,neededBy,priority,notes,category,aisle,storePreference`
+```bash
+npx cf d1 migrations apply <database id> --local   # try it locally first
+npx cf d1 migrations apply <database id>           # then the live database
+```
 
-### Wishlist
-* **Items**: `title,category,status,url,notes,priority,priceCents,vendor,brand,color,size,imageUrl`
+The live Worker needs three secrets, declared in `cloudflare.config.ts`:
 
-### Media
-* **Items**: `title,type,status,totalEpisodes,currentEpisode,rating,platform,totalSeasons,currentSeason`
-* **Logs**: `mediaTitle,logDate,progress,note`
+| Secret | Purpose |
+|--------|---------|
+| `TEAM_DOMAIN` | Cloudflare Access team address, `https://<team>.cloudflareaccess.com` |
+| `POLICY_AUD` | Audience (AUD) tag of the Access application |
+| `TMDB_READ_ACCESS_TOKEN` | Movie and TV search |
 
-### Reading
-* **Books**: `title,author,status,startedAt,finishedAt,rating,currentPage,totalPages,format`
-* **Logs**: `book,logDate,pages,minutes,note`
+## Project structure
 
-### Car
-* **Vehicles**: `make,model,year,vin,nickname,licensePlate,color,purchaseDate,purchasePriceCents,purchaseMileage`
-* **Odometer**: `vehicle,logDate,mileage`
-* **Fuel**: `vehicle,fillDate,odometer,gallons,totalCents,fuelType,isFullTank,stationName`
-* **Maintenance Templates**: `name,intervalMiles,intervalMonths,priority,category,estimatedCostCents`
-* **Maintenance Records**: `vehicle,serviceDate,mileage,costCents,vendor,warrantyWork,notes`
+```
+src/
+├── app/
+│   ├── (app)/            # One folder per module, sharing the sidebar layout
+│   └── api/              # REST routes, one folder per module (reading is under books/)
+├── components/           # Sidebar, shared modals, dashboard
+├── lib/
+│   ├── db/               # D1 query layer and column types
+│   └── sentry.ts         # Sentry options
+└── types/                # Hand-written types, one file per module
+worker/                   # Worker entry and Access check
+migrations/               # Database schema
+cloudflare.config.ts      # Worker name, database binding, secrets
+.claude/                  # Module docs and Claude Code skills
+```
 
-### Habits & Goals
-* **Habits**: `name,unit,targetPerDay,targetValue,category,period,everyNDays,anchorDate,sortOrder,isActive`
-* **Logs**: `habit,logDate,value,note,timeOfDay,mood` (UNIQUE per habit per day)
-* **Goals**: `name,targetValue,currentValue,unit,startedAt,dueDate,completedAt,status,category,progressSource,habitId`
+## Database
 
-### House
-* **Properties**: `name,address1,city,state,postalCode,country`
-* **Areas**: `property,name,type,notes`
-* **Maintenance Records**: `property,area,serviceDate,costCents,vendor,notes`
-* **Supplies**: `name,unit,minQuantity`
+51 tables and 3 views, defined in [`migrations/0001_initial.sql`](migrations/0001_initial.sql).
 
-### Nutrition
-* **Food Items**: `name,servingSize,calories,protein,carbs,fat`
-* **Meals**: `mealDate,type,name`
-* **Targets**: `startDate,endDate,calories,protein,carbs,fat`
+| Area | Tables |
+|------|--------|
+| Shopping, wishlist, inventory | `shopping_list`, `shopping_list_item`, `wishlist_item`, `inventory_item` |
+| Media and reading | `media_item`, `media_log`, `book`, `reading_log` |
+| Car | `vehicle`, `odometer_log`, `fuel_log`, `maintenance_template`, `maintenance_record`, `tire_set` |
+| House | `home_property`, `home_area`, `home_appliance`, `home_contractor`, `home_maintenance_template`, `home_maintenance_record`, `home_supply_item`, `home_supply_stock`, `home_supply_purchase`, `home_supply_usage`, `home_utility_bill`, `home_project`, `home_project_task`, `home_document` |
+| Habits | `habit`, `habit_log`, `goal` |
+| Recipes | `recipe`, `recipe_ingredient`, `recipe_step`, `recipe_cook_log` |
+| Nutrition | `food_item`, `meal`, `meal_entry`, `nutrition_target` |
+| Travel | `trip`, `itinerary_item`, `trip_entry`, `trip_packing_item`, `trip_expense`, `trip_document` |
+| Notes | `note` |
+| Not used yet | `file`, `tag`, `tag_map`, `packing_template`, `media_reminder` |
 
-### Travel
-* **Trips**: `name,location,startDate,endDate,status`
-* **Itinerary**: `trip,datetime,type,title,details`
-* **Entries**: `trip,entryDate,contentMD`
+Money is stored in cents, dates as `YYYY-MM-DD`, and timestamps as ISO 8601 UTC text. Triggers keep habit-linked goals in step with the habit log.
 
-### Notes
-* **Notes**: `title,contentMD,tags,isFavorite`
+## Ideas for later
 
-### Inventory
-* **Items**: `name,quantity,unit,location,acquiredAt,valueCents,category`
+- CSV import and export
+- Search across all modules
+- Charts for reading, habits and car history
+- Linking a cooked recipe to a meal in Nutrition
+- Wishlist price history
+- Barcode scanning for shopping and inventory
+- Offline support
 
----
+## License
 
-## 🎯 Project Goals
-
-**Primary Objective**: Build a comprehensive personal life management system that consolidates shopping, media tracking, reading, habits, and more into a single, unified platform.
-
-**Core Principles**:
-* **Privacy-first**: Self-hosted with full data ownership
-* **Type-safe**: Strict TypeScript throughout
-* **Performance**: Optimized queries and minimal API calls
-* **Mobile-friendly**: Touch-optimized with responsive design
-* **Extensible**: Modular architecture for easy feature additions
-
----
-
-## 📄 License
-
-Personal use only. Not licensed for distribution or commercial use.
-
----
-
-## 🤝 Contributing
-
-This is a personal project not accepting external contributions.
-
----
-
-**Built with ❤️ using Next.js, TypeScript, Cloudflare, and Tailwind CSS**
+Personal use only. Not licensed for distribution or commercial use. This project does not accept outside contributions.

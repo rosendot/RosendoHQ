@@ -17,13 +17,16 @@ A comprehensive full-stack application for managing all aspects of personal life
 ## Commands
 
 ```
-npm run dev        # Start dev server (Vite, local D1)
+npm run dev        # Start dev server on port 3000 (Vite, local D1, no login)
 npm run build      # Production build
-npm start          # Preview the production build locally
+npm start          # Preview the production build locally (answers 403: it needs an Access token)
 npm run deploy     # Build and deploy to Cloudflare by hand; a push to main deploys through Workers Builds
 npm run lint       # Run ESLint
 npm run format     # Format code with Prettier
+npx tsc --noEmit   # Type-check
 ```
+
+Node 22.19 or newer is required.
 
 ## Project Structure
 
@@ -39,7 +42,11 @@ src/
 │   │   ├── habits/         # Habits & Goals API
 │   │   ├── house/          # House tracker API
 │   │   ├── recipes/        # Recipes API
-│   │   └── nutrition/      # Nutrition API
+│   │   ├── nutrition/      # Nutrition API
+│   │   ├── inventory/      # Inventory API
+│   │   ├── notes/          # Notes API
+│   │   ├── travel/         # Travel API
+│   │   └── dashboard/      # Dashboard summary API
 │   ├── (app)/              # Authenticated route group (shared sidebar layout)
 │   │   ├── dashboard/      # Central hub
 │   │   ├── shopping/       # Shopping lists
@@ -55,8 +62,10 @@ src/
 │   │   ├── travel/         # Travel planner
 │   │   ├── nutrition/      # Nutrition tracker
 │   │   ├── layout.tsx      # Authenticated layout with sidebar
-│   │   └── page.tsx        # Redirects to /dashboard
-│   └── page.tsx            # Redirects to /dashboard
+│   │   └── page.tsx        # Redirects / to /dashboard
+│   ├── layout.tsx          # Root layout (font, metadata)
+│   ├── global-error.tsx    # Reports render errors to Sentry
+│   └── globals.css
 ├── components/             # Reusable UI components
 │   ├── Sidebar.tsx         # Navigation sidebar
 │   ├── DeleteConfirmationModal.tsx
@@ -64,8 +73,9 @@ src/
 │   └── dashboard/          # Dashboard components
 ├── lib/                    # Utilities and helpers
 │   ├── db/                 # D1 query layer (index.ts) and column types (columns.ts)
-│   ├── sentry.ts           # Shared Sentry options
-│   └── dashboard-utils.ts
+│   └── sentry.ts           # Shared Sentry options
+├── instrumentation.ts      # Reports server errors to Sentry
+├── instrumentation-client.ts # Starts Sentry in the browser
 └── types/
     ├── wishlist.types.ts   # Wishlist types
     ├── shopping.types.ts   # Shopping types
@@ -79,7 +89,13 @@ src/
     ├── house.types.ts      # House tracker types
     ├── recipes.types.ts    # Recipes types
     └── nutrition.types.ts  # Nutrition types
+
+worker/                     # Worker entry: checks the Access token, then runs the app
+migrations/                 # D1 schema
+cloudflare.config.ts        # Worker name, D1 binding, secrets
 ```
+
+Each module's architecture is documented in `.claude/rules/<module>-module.md`. Update it in the same change as the code.
 
 ## Modules
 
@@ -113,10 +129,14 @@ All modules are live and backend-connected (D1, behind Cloudflare Access). Finan
 ## Database
 
 - 51 tables in Cloudflare D1. The schema lives in `migrations/`; every change is a new numbered SQL file
+- Deploys do not apply migrations. Before pushing code that needs one, run `npx cf d1 migrations apply <database id from cloudflare.config.ts>`; add `--local` for the dev database
+- D1 holds the only copy of the data, so test migrations and bulk writes with `--local` first
 - `src/lib/db/columns.ts` lists every column and its type. Update it with each migration: the query layer rejects unknown columns, checks written values, and converts booleans and JSON
 - Queries resolve to `{ data, error }`. Joins are written as `select("*, home_area(id, name)")`
 - There is one user and no `owner_id` column. Row-level security is gone, so `worker/access.ts` must keep refusing requests without a valid Access token
-- Only three views exist: `v_daily_macros`, `v_daily_macros_vs_target`, `v_home_maintenance_next_due`. Other views named in `.claude/rules/` were unused and were not carried over from Supabase
+- Only three views exist: `v_daily_macros`, `v_daily_macros_vs_target`, `v_home_maintenance_next_due`
+- `file`, `tag`, `tag_map`, `packing_template` and `media_reminder` exist but no code uses them
+- A column that is `NOT NULL` with a default rejects an explicit `null`. Omit it or send a value
 - Timestamps are ISO 8601 UTC text, dates are `YYYY-MM-DD`, times are `HH:MM:SS`
 
 ## Design System

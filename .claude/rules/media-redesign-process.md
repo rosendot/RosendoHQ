@@ -2,8 +2,9 @@
 
 A record of how the Media Tracker page was redesigned from the old inline-carousel
 UI into the dark "Reel" design language. Written so the same workflow can be reused
-for other modules. Two halves: **the process** (Claude Design → working code) and
-**the resulting architecture** (what the code looks like now).
+for other modules. This is a record of that redesign, not of the current code: the
+edit sheet has since been replaced by a detail page and the reminder feature removed.
+See `.claude/rules/media-module.md` for how the module works now.
 
 ## TL;DR of the workflow
 
@@ -81,20 +82,19 @@ The `.dc.html` uses its own demo field names. Map them to the real schema. For m
 | `tv`               | `show` (MediaType)                                        |
 | `onhold`           | `on_hold` (MediaStatus)                                   |
 | `watchedEpisodes`  | derived from `current_season`/`current_episode`/`episodes_in_season`/`total_episodes` |
-| reminder `day` + `paused` | `day_of_week` (0–6) + `is_active`                  |
-| `hue`/`cover`      | derived stable hue from the title (no image field exists)  |
+| `hue`/`cover`      | derived stable hue from the title (artwork came later)     |
 
 Rules that held the redesign together:
 
-- **Keep all real field names** and the existing API contracts (`/api/media`,
-  `/api/media/reminders`). Change *when/how* they're called, not their shape.
+- **Keep all real field names** and the existing API contracts (`/api/media`). Change *when/how* they're called, not their shape.
 - **Optimistic updates**: PATCH/POST/DELETE update local state directly, reconcile with
   the response, fall back to a refetch on error.
 - **No new heavy deps.** When the design referenced `tailwindcss-animate` or custom
   keyframes that the app doesn't have, drop the animation rather than add a dependency or
   touch global CSS.
-- **Cards have no image field** → derive a per-title gradient "cover" from a stable hue
-  hashed off the title.
+- **No image for a title** → derive a per-title gradient "cover" from a stable hue
+  hashed off the title. Real artwork was added later; see
+  `.claude/rules/media-artwork-process.md`.
 
 ## Step 6 — Iterate in small passes
 
@@ -106,8 +106,7 @@ The redesign landed across many small, reviewable edits, each verified with
 3. Card cleanups (drop redundant status badge now that rows are grouped by status)
 4. Per-status touches (on-hold/dropped "reason" callout sourced from `notes`)
 5. Controls (replace native `<select>` with a theme-matched custom dropdown)
-6. Modals (fold old edit-modal fields into the quick sheet; build a new Reel add sheet;
-   restyle the reminder modal off `BaseFormModal`)
+6. Modals (fold old edit-modal fields into the quick sheet; build a new Reel add sheet)
 
 ## Step 7 — Extract once it's settled
 
@@ -117,6 +116,7 @@ After the design stabilized, the inline modals and shared helpers were pulled ou
 - `media-utils.tsx` — shared constants, helpers, `MediaDraft` type, and form primitives
   (`PlatformBadge`, `SheetLabel`, `MediaFields`). Imported by both the page and the sheets.
 - `modals/EditMediaSheet.tsx`, `modals/AddMediaSheet.tsx` — the two sheets.
+  `EditMediaSheet` is no longer used; `media/[mediaId]/page.tsx` replaced it.
 - No circular imports: page and modals both depend on `media-utils`, never back on the page.
 
 ## Step 8 — Commit hygiene
@@ -131,8 +131,7 @@ After the design stabilized, the inline modals and shared helpers were pulled ou
 
 - `npx tsc --noEmit -p tsconfig.json` — type-check after each pass.
 - `npx eslint <changed files>` — catches unused imports left behind by extraction.
-- **Do not run `npm run build`** — a parallel `next build` fights the always-running
-  `npm run dev` over `.next/` on Windows. Type errors surface in the dev server.
+- No local production build is needed. Cloudflare builds every push to `main`.
 
 ## The "Reel" visual language (reusable tokens)
 

@@ -3,14 +3,14 @@
 A record of how real poster art was added to the Media Tracker, which previously
 drew a gradient hashed off each title because `media_item` had no image field.
 Covers the schema changes, the two APIs used and why, the matching methodology,
-and the corrections that had to be made by hand. Written so the same approach can
-be reused for another module (Reading is the obvious candidate).
+and the corrections that had to be made by hand. The same approach was reused for
+Reading: see `.claude/rules/reading-artwork-process.md`.
 
 See `.claude/rules/media-module.md` for the resulting architecture.
 
 ## TL;DR
 
-- Store **URLs, not images**. No Supabase Storage bucket, no uploads.
+- Store **URLs, not images**. No storage bucket, no uploads.
 - **TMDB** for movies and TV shows; **AniList** for anime.
 - Never trust the top search hit — **score candidates** against data already in
   the row (season/episode counts, platform), then eyeball anything ambiguous.
@@ -18,18 +18,19 @@ See `.claude/rules/media-module.md` for the resulting architecture.
 
 ## Schema
 
-Two migrations, both additive and nullable so every existing row stayed valid:
+Four nullable columns on `media_item`, so every existing row stayed valid:
 
-| Migration | Columns |
-|-----------|---------|
-| `add_media_item_artwork_columns` | `poster_url text`, `backdrop_url text`, `tmdb_id integer` |
-| `add_media_item_anilist_id` | `anilist_id integer` |
+| Column | Holds |
+|--------|-------|
+| `poster_url`, `backdrop_url` | Artwork URLs |
+| `tmdb_id` | TMDB id (movies, shows) |
+| `anilist_id` | AniList id (anime) |
 
 `poster_url` is the tall 2:3 image, `backdrop_url` the wide 16:9 one. Both hold
 absolute CDN URLs. A row carries `tmdb_id` **or** `anilist_id` depending on where
 its art came from — never both, and the two are not interchangeable.
 
-These columns are now part of `migrations/0001_initial.sql`.
+They are defined in `migrations/0001_initial.sql`.
 
 ## Which API, and why
 
@@ -61,13 +62,12 @@ behind-the-scenes featurette. The approach that worked:
    pick is uncertain even if its score is high.
 4. **Flag, don't auto-accept**: anything with a low score, a small gap, or any
    scoring note gets reviewed by eye before writing.
-5. Write in one bulk `update ... from (values ...)`, guarded with
-   `where poster_url is null` so re-running is safe and nothing already set is
-   overwritten.
+5. Write in one bulk update guarded with `where poster_url is null`, so re-running is
+   safe and nothing already set is overwritten.
 
 ### Anime needs an extra rule
 
-Your rows store **franchise-wide** totals (Attack on Titan = 94 eps across 4
+Library rows store **franchise-wide** totals (Attack on Titan = 94 eps across 4
 seasons). AniList stores **per-season** entries. So an episode-count mismatch is
 the normal case for anime, not a red flag — most flagged anime were correct.
 
@@ -97,8 +97,8 @@ Robots" (`&` vs `+`).
 - `coverStyle(title, art)` in `media-utils.tsx` returns a background style: the
   real image when `art` is non-null, otherwise `coverFor(title)` — the original
   hashed gradient. Nothing breaks for rows without artwork.
-- Wide cards take `backdrop_url` and fall back to `poster_url`; poster cards and
-  the edit-sheet thumbnail take `poster_url`.
+- Wide cards take `backdrop_url` and fall back to `poster_url`; poster cards take
+  `poster_url`.
 - Photo artwork needs a **top scrim** the gradient never did — the existing scrim
   only darkened the bottom, leaving type/platform badges sitting on raw image.
   Scrims render only when artwork exists; badges sit at `z-[1]` above them.
@@ -112,13 +112,13 @@ shows.
 
 ## Reusing this for another module
 
-Reading (`book`) is the natural next candidate. Differences to plan for:
+Reading (`book`) followed this process. What changed and what carried over:
 
-- **Books need a different source** — TMDB and AniList are film/anime databases.
-  Open Library or Google Books are the equivalents.
-- The scoring inputs change: no season/episode counts, so match on author +
-  publication year instead.
-- The same guarded-bulk-update and flag-then-review pattern carries over intact.
+- **Books needed a different source** — TMDB and AniList are film/anime databases, so
+  Reading uses Open Library.
+- The scoring inputs changed: no season/episode counts, so candidates are matched on
+  author, page count and edition count instead.
+- The guarded-bulk-update and flag-then-review pattern carried over intact.
 
 ## Verification
 
@@ -126,5 +126,3 @@ Reading (`book`) is the natural next candidate. Differences to plan for:
   should give `200 image/jpeg` (or `image/png`).
 - `select count(*), count(poster_url) from media_item group by type` to confirm coverage.
 - `npx tsc --noEmit` + `npx eslint <changed files>` after code changes.
-- **Do not run `npm run build`** — it fights the always-running `npm run dev` over
-  `.next/` on Windows.

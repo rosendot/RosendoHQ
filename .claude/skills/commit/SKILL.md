@@ -57,7 +57,7 @@ Create a git commit for the current changes.
    ```
    fix: typo in habits module rules doc
    ```
-7. **Do NOT run `npm run build`** — the user keeps `npm run dev` running continuously, and a parallel `next build` on Windows fights the dev server over the `.next` directory, leaving orphaned processes and EPERM errors. Skip build verification entirely; type errors will surface in the dev server.
+7. **Do NOT run `npm run build`** — Cloudflare builds every push to `main`, and a failed build leaves the live app on its previous version. If the session changed code, run `npx tsc --noEmit` and `npx eslint <changed files>` instead.
 8. Stage the session files (by name — NEVER `git add .` or `git add -A`). If the session touched documentation (`README.md`, `CLAUDE.md`, `.claude/rules/<module>-module.md`), those are session files like any other and get staged too.
 9. Commit using a HEREDOC for the message:
 
@@ -69,7 +69,7 @@ EOF
 ```
 
 10. Run `git status` to verify the commit succeeded. Any dirty files left behind belong to other sessions and that is expected.
-11. Push the commit to the remote with `git push`. If the current branch has no upstream, use `git push -u origin <branch>`.
+11. Push the commit to the remote with `git push`. If the current branch has no upstream, use `git push -u origin <branch>`. **A push to `main` updates the live app.** If the commit adds a file to `migrations/`, stop and tell the user before pushing: the deploy does not apply migrations, so the new code would run against the old database.
 
 ## Rules
 

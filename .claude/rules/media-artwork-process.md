@@ -29,8 +29,7 @@ Two migrations, both additive and nullable so every existing row stayed valid:
 absolute CDN URLs. A row carries `tmdb_id` **or** `anilist_id` depending on where
 its art came from — never both, and the two are not interchangeable.
 
-**These migrations live only in Supabase, not in the repo.** A fresh clone has the
-UI code but needs them re-applied.
+These columns are now part of `migrations/0001_initial.sql`.
 
 ## Which API, and why
 

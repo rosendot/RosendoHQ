@@ -4,21 +4,23 @@ A comprehensive full-stack application for managing all aspects of personal life
 
 ## Tech Stack
 
-- **Next.js** 15.5 with TypeScript 5 (strict mode), App Router, Turbopack
+- **Next.js** 15.5 App Router API on **vinext** (Vite 8), TypeScript 5 (strict mode)
 - **React** 19
 - **Tailwind CSS** 4
-- **Supabase** — Postgres database with real-time capabilities, Auth Helpers for authentication
+- **Cloudflare D1** — SQLite database, reached through the query layer in `src/lib/db`
+- **Cloudflare Access** — the only login; the app has no login page or user table
 - **Lucide React** — Icon library
-- **Sentry** — Full-stack error monitoring (client, server, edge runtime)
-- **Vercel** — Continuous deployment with GitHub integration
+- **Sentry** — Error monitoring (`@sentry/react` in the browser, `@sentry/cloudflare` in the Worker)
+- **Cloudflare Workers** — Hosting, configured in `cloudflare.config.ts`
 - **ESLint** 9, **Prettier** 3.6 with prettier-plugin-tailwindcss
 
 ## Commands
 
 ```
-npm run dev        # Start dev server (Turbopack)
-npm run build      # Production build (Turbopack)
-npm start          # Start production server
+npm run dev        # Start dev server (Vite, local D1)
+npm run build      # Production build
+npm start          # Preview the production build locally
+npm run deploy     # Build and deploy to Cloudflare
 npm run lint       # Run ESLint
 npm run format     # Format code with Prettier
 ```
@@ -54,7 +56,6 @@ src/
 │   │   ├── nutrition/      # Nutrition tracker
 │   │   ├── layout.tsx      # Authenticated layout with sidebar
 │   │   └── page.tsx        # Redirects to /dashboard
-│   ├── login/              # Login page (unauthenticated)
 │   └── page.tsx            # Redirects to /dashboard
 ├── components/             # Reusable UI components
 │   ├── Sidebar.tsx         # Navigation sidebar
@@ -62,7 +63,8 @@ src/
 │   ├── BaseFormModal.tsx   # Shared modal shell (overlay, header, footer, error)
 │   └── dashboard/          # Dashboard components
 ├── lib/                    # Utilities and helpers
-│   ├── supabase/client.ts  # Supabase client
+│   ├── db/                 # D1 query layer (index.ts) and column types (columns.ts)
+│   ├── sentry.ts           # Shared Sentry options
 │   └── dashboard-utils.ts
 └── types/
     ├── wishlist.types.ts   # Wishlist types
@@ -81,7 +83,7 @@ src/
 
 ## Modules
 
-All modules are live and backend-connected (Supabase + RLS). Finance is intentionally not part of this app — personal finances are handled in Monarch.
+All modules are live and backend-connected (D1, behind Cloudflare Access). Finance is intentionally not part of this app — personal finances are handled in Monarch.
 
 - **Shopping Lists** — Multiple lists, category grouping, priority rating, bulk operations
 - **Wishlist** — Status tracking, quick actions, multi-currency pricing
@@ -100,7 +102,8 @@ All modules are live and backend-connected (Supabase + RLS). Finance is intentio
 
 - Path alias: `@/*` → `./src/*`
 - API routes are RESTful in `src/app/api/`
-- Supabase client: `src/lib/supabase/client.ts`
+- Database access: `import { db } from "@/lib/db"`, only from server code (API routes, `worker/`)
+- Cloudflare bindings and secrets: `import { env } from "cloudflare:workers"`, never `process.env`
 - Types are hand-written per module in `src/types/<module>.types.ts` (no generated `database.types.ts`)
 - Use `"use client"` directive only where needed
 - Dark theme with `gray-950` background
@@ -109,10 +112,12 @@ All modules are live and backend-connected (Supabase + RLS). Finance is intentio
 
 ## Database
 
-- 34+ tables across all modules in Supabase (Postgres)
-- 14+ views for optimized queries
-- Shared infrastructure: `tag`/`tag_map` system, `file` table, import/export tables
-- Schema changes are applied directly in Supabase and are **not** tracked as migration files in this repo
+- 51 tables in Cloudflare D1. The schema lives in `migrations/`; every change is a new numbered SQL file
+- `src/lib/db/columns.ts` lists every column and its type. Update it with each migration: the query layer rejects unknown columns, checks written values, and converts booleans and JSON
+- Queries resolve to `{ data, error }`. Joins are written as `select("*, home_area(id, name)")`
+- There is one user and no `owner_id` column. Row-level security is gone, so `worker/access.ts` must keep refusing requests without a valid Access token
+- Only three views exist: `v_daily_macros`, `v_daily_macros_vs_target`, `v_home_maintenance_next_due`. Other views named in `.claude/rules/` were unused and were not carried over from Supabase
+- Timestamps are ISO 8601 UTC text, dates are `YYYY-MM-DD`, times are `HH:MM:SS`
 
 ## Design System
 
@@ -122,18 +127,11 @@ All modules are live and backend-connected (Supabase + RLS). Finance is intentio
 
 ## Environment Variables
 
-Required in `.env.local`:
+Secrets are declared in `cloudflare.config.ts`. Locally they go in `.env.local`:
 ```
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
-
-Optional, per feature:
-```
+TEAM_DOMAIN=...                   # https://<team>.cloudflareaccess.com (not needed by npm run dev)
+POLICY_AUD=...                    # Access application AUD tag (not needed by npm run dev)
 TMDB_READ_ACCESS_TOKEN=...        # media title lookup (movies/TV); anime uses AniList, no key
-SUPABASE_SERVICE_ROLE_KEY=...     # media Discord reminders (cron dispatch)
-DISCORD_REMINDER_WEBHOOK_URL=...  # media Discord reminders
-CRON_SECRET=...                   # media Discord reminders
 ```
 
-Sentry DSN configured in `sentry.*.config.ts` files.
+The Sentry DSN is in `src/lib/sentry.ts`.

@@ -37,7 +37,7 @@ All under `src/app/api/recipes/`:
 | `[id]/logs/[logId]/` | PATCH, DELETE | `recipe_cook_log` | |
 | `[id]/send-to-shopping/` | POST | `shopping_list_item` | Body: `{ listId }`. Maps each `recipe_ingredient` row to a `shopping_list_item` insert — `name→item_name`, `quantity`, `unit`, `group_label→category` |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -52,7 +52,7 @@ Defined in `src/types/recipes.types.ts`:
 
 - **Types**: `RecipeDifficulty` (easy, medium, hard), `RecipeStatus` (want_to_try, tried, regular_rotation)
 - **Interfaces**: `Recipe`, `RecipeIngredient`, `RecipeStep`, `RecipeCookLog`
-- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'owner_id' | 'created_at'>` for inserts, `Partial<...>` for updates
+- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'created_at'>` for inserts, `Partial<...>` for updates
 
 ### Database Views
 
@@ -74,5 +74,4 @@ Note: The views exist but the library page currently fetches stats inline (the `
 - `category` and `difficulty` are plain text columns (not Postgres enums) — frontend constants define the allowed values
 - `status` is a plain text column with three values: `want_to_try`, `tried`, `regular_rotation`
 - All cascade deletes are set — deleting a recipe removes all its ingredients, steps, and cook logs
-- RLS enabled on all four tables — ingredients/steps policy checks `recipe_id IN (SELECT id FROM recipe WHERE owner_id = auth.uid())`
 - Amber color theme (`text-amber-400`, `bg-amber-600`) throughout, matching the ChefHat icon used in the Notes module's recipes category

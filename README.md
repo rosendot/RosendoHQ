@@ -5,16 +5,14 @@ A comprehensive full-stack application for managing all aspects of personal life
 ## 🚀 Tech Stack
 
 ### Core Framework
-* **Next.js** 15.5.2 with TypeScript 5
-* **React** 19.1.0
-* **Turbopack** - Next.js bundler for development and production
+* **Next.js** 15.5 App Router API, run by **vinext** on Vite 8, with TypeScript 5
+* **React** 19
 * **Tailwind CSS** 4 - Utility-first CSS framework
 * **Lucide React** 0.544.0 - Icon library
 
 ### Backend & Database
-* **Supabase** 2.57.0 - Postgres database with real-time capabilities
-* **Supabase Auth Helpers** 0.10.0 - Authentication integration
-* Type-safe database operations with generated TypeScript types
+* **Cloudflare D1** - SQLite database, with the schema in `migrations/`
+* **Cloudflare Access** - Login
 
 ### Development & Quality
 * **TypeScript** 5 with strict mode enabled
@@ -23,15 +21,13 @@ A comprehensive full-stack application for managing all aspects of personal life
 * **PostCSS** 4 for CSS processing
 
 ### Monitoring & Deployment
-* **Sentry** 10.10.0 - Full-stack error monitoring (client, server, edge runtime)
-* **Vercel** - Continuous deployment with GitHub integration
+* **Sentry** - Error monitoring in the browser and the Worker
+* **Cloudflare Workers** - Hosting
 * Performance monitoring with 100% trace sampling
 
 ## 🔗 Integration Ecosystem
 
 ### Core Platform Connections ✅
-* **GitHub** ↔ **Supabase** - Database migrations and schema management
-* **GitHub** ↔ **Vercel** - Continuous deployment pipeline
 * **GitHub** ↔ **Sentry** - Source code integration and release tracking
 
 ### Monitoring & Notifications ✅
@@ -42,8 +38,7 @@ A comprehensive full-stack application for managing all aspects of personal life
 * **DSN**: `https://bedcd4d7ec8c8fd30e70515e22ea09cc@o4509970890227712.ingest.us.sentry.io/4509970900123648`
 * **Organization**: rosendot
 * **Project**: rosendohq
-* Coverage: Client-side, server-side, and edge runtime monitoring
-* Source map uploads with tunnel route `/monitoring` for ad-blocker circumvention
+* Coverage: browser and Worker
 
 ---
 
@@ -659,9 +654,10 @@ Materialized views for optimized queries:
 ## 🛠️ Available Scripts
 
 ```bash
-npm run dev          # Start development server with Turbopack
-npm run build        # Build production bundle with Turbopack
-npm start            # Start production server
+npm run dev          # Start development server
+npm run build        # Build for production
+npm start            # Preview the production build locally
+npm run deploy       # Build and deploy to Cloudflare
 npm run lint         # Run ESLint
 npm run format       # Format code with Prettier
 ```
@@ -701,18 +697,17 @@ rosendohq/
 │   │   ├── dashboard/            # Dashboard components
 │   │   └── Sidebar.tsx           # Navigation sidebar
 │   ├── lib/                      # Utilities and database client
-│   │   └── supabase/
-│   │       └── client.ts         # Supabase client
+│   │   └── db/                   # D1 query layer
 │   ├── types/                    # TypeScript type definitions
-│   │   └── database.types.ts     # Generated DB types
 │   └── instrumentation.ts        # Sentry instrumentation
+├── worker/                       # Worker entry: login check
+├── migrations/                   # D1 schema
 ├── public/                       # Static assets
+├── cloudflare.config.ts          # Cloudflare Worker, database and secrets
+├── vite.config.ts                # Vite and vinext
 ├── next.config.ts                # Next.js configuration
 ├── tailwind.config.ts            # Tailwind CSS config
 ├── tsconfig.json                 # TypeScript config
-├── sentry.client.config.ts       # Sentry client config
-├── sentry.server.config.ts       # Sentry server config
-├── sentry.edge.config.ts         # Sentry edge config
 └── package.json                  # Dependencies
 ```
 
@@ -720,14 +715,13 @@ rosendohq/
 
 ## 🔐 Environment Variables
 
-Required environment variables (`.env.local`):
+Local environment variables (`.env.local`):
 
 ```bash
-SUPABASE_URL=your_supabase_project_url
-SUPABASE_ANON_KEY=your_supabase_anon_key
+TMDB_READ_ACCESS_TOKEN=your_tmdb_token
 ```
 
-Sentry DSN is configured in Sentry config files.
+`TEAM_DOMAIN` and `POLICY_AUD` (Cloudflare Access) are also needed in production.
 
 ---
 
@@ -830,4 +824,4 @@ This is a personal project not accepting external contributions.
 
 ---
 
-**Built with ❤️ using Next.js, TypeScript, Supabase, and Tailwind CSS**
+**Built with ❤️ using Next.js, TypeScript, Cloudflare, and Tailwind CSS**

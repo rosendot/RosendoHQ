@@ -58,7 +58,7 @@ All under `src/app/api/books/`:
 | `search/describe/` | GET | — | `?key=/works/OL…W`. Open Library keeps descriptions on the *work* record, so this is a second call made only for the picked result. Scrubs librarian metadata, spam links, and jacket-quote residue |
 | `logs/[logId]/` | GET, PATCH, DELETE | `reading_log` | Individual log CRUD (not nested under book ID) |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -78,12 +78,12 @@ Defined in `src/types/reading.types.ts`:
 - **Enums**: `BookStatus` (planned, reading, finished, on_hold, dropped), `BookFormat` (physical, ebook, audiobook)
 - **Artwork fields** on `Book`: `cover_url`, `description`, `openlibrary_key` — all nullable
 - **Interfaces**: `Book`, `ReadingLog`, `Highlight` (JSONB sub-type with text, location, created_at)
-- **Insert/Update types**: `BookInsert` (omits id, created_at, updated_at), `BookUpdate` (partial, omits id, owner_id, created_at), `ReadingLogInsert` (omits id, created_at), `ReadingLogUpdate`
+- **Insert/Update types**: `BookInsert` (omits id, created_at, updated_at), `BookUpdate` (partial, omits id, created_at), `ReadingLogInsert` (omits id, created_at), `ReadingLogUpdate`
 
 ## Key Patterns
 
 - Books grouped by status into horizontal carousels (`CardRow`), not a table or grid. The Reading group renders as wide `HeroCard`s; the rest as `PosterCard`s.
-- **Artwork**: `cover_url` holds an absolute Open Library CDN URL (`covers.openlibrary.org/b/id/<id>-L.jpg`) — no images are stored in Supabase. `coverStyle(title, art)` renders the real jacket when present and falls back to `coverFor(title)` — the stable hashed typographic gradient — when null, so unmatched books still look right.
+- **Artwork**: `cover_url` holds an absolute Open Library CDN URL (`covers.openlibrary.org/b/id/<id>-L.jpg`) — no images are stored by the app. `coverStyle(title, art)` renders the real jacket when present and falls back to `coverFor(title)` — the stable hashed typographic gradient — when null, so unmatched books still look right.
 - When real jacket art exists the overlaid serif title/author is **hidden**, since the printed cover already carries them; the gradient fallback still draws them.
 - Books without a match keep the typographic "book jacket" — a gradient + faint diagonal stripe derived from a hue hashed off the title (`coverFor`), with the title set in serif over it.
 - **Synopsis** (`description`) is the publisher blurb from Open Library and is read-only on the detail page — deliberately separate from `notes`, which is your own commentary and drives the on-hold/dropped reason callout.
@@ -98,5 +98,4 @@ Defined in `src/types/reading.types.ts`:
 - Sort options: recently updated (default), title, author, rating, progress. Filtering and sorting are fully client-side after the initial unfiltered fetch (no per-filter refetch).
 - Touch swipe support on carousels for mobile (50px minimum swipe distance).
 - On-hold/dropped cards surface their `notes` as a status-tinted "reason" callout on the poster card.
-- `owner_id` is set automatically via the DB default (`auth.uid()`) — not sent from the client.
 - The old centered `AddBookModal` (on `BaseFormModal`) was deleted — the bottom-sheet `AddBookSheet`/`EditBookSheet` replaced it.

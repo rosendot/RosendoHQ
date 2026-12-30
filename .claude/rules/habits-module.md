@@ -50,12 +50,12 @@ All under `src/app/api/habits/`:
 | `goals/` | GET, POST | `goal` | GET joins `habit` via `habit_id`, ordered by status → due_date |
 | `goals/[id]/` | GET, PATCH, DELETE | `goal` | GET joins `habit` via `habit_id` |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
 | `habit` | Trackable habit. Recurrence is `every_n_days INT` (default 1) anchored to `anchor_date DATE` (default today). `target_per_day` is a top-level numeric. `period` is the time-of-day label (morning/midday/evening). |
-| `habit_log` | Daily completion records with `value`, `note`, `time_of_day` (HH:MM), `mood` (1-5). UNIQUE(`owner_id`, `habit_id`, `log_date`). |
+| `habit_log` | Daily completion records with `value`, `note`, `time_of_day` (HH:MM), `mood` (1-5). UNIQUE(`habit_id`, `log_date`). |
 | `goal` | Goals with target/current values, due dates, status lifecycle. Can be manually tracked or auto-linked to a habit via `habit_id`. When linked, `current_value` is kept in sync by a trigger on `habit_log`. |
 
 ### Types
@@ -77,16 +77,16 @@ Defined in `src/types/habits.types.ts`:
 
 | Index | Purpose |
 |-------|---------|
-| `idx_habit_log_owner_date` (owner_id, log_date) | Hot path for `?date=` lookups from the daily view |
-| `idx_habit_log_owner_habit` (owner_id, habit_id) | `?habit_id=` filter on the detail page + the goal-sync trigger's `SUM(value) WHERE habit_id` |
-| `idx_goal_owner_habit` (owner_id, habit_id) WHERE habit_id IS NOT NULL | Trigger lookup for habit-linked goals |
+| `idx_habit_log_date` (log_date) | Hot path for `?date=` lookups from the daily view |
+| UNIQUE (habit_id, log_date) | `?habit_id=` filter on the detail page + the goal-sync trigger's `SUM(value) WHERE habit_id` |
+| `idx_goal_habit` (habit_id) | Trigger lookup for habit-linked goals |
 
 ### Database Triggers
 
 | Trigger | Purpose |
 |---------|---------|
-| `habit_log_sync_goal` (on `habit_log` AFTER INSERT/UPDATE/DELETE) | Recomputes `goal.current_value` for every goal where `progress_source = 'habit'` and `habit_id` matches the affected log's habit. Calls `sync_goal_current_value_for_habit(owner, habit_id)`. |
-| `goal_sync_on_link` (on `goal` BEFORE INSERT/UPDATE OF progress_source, habit_id) | When a goal is linked to a habit, immediately backfills `current_value` from existing logs. |
+| `habit_log_goal_insert` / `_update` / `_delete` (on `habit_log`) | Recompute `goal.current_value` for every goal where `progress_source = 'habit'` and `habit_id` matches the affected log's habit. |
+| `goal_link_insert` / `goal_link_update` (on `goal`) | When a goal is linked to a habit, immediately backfills `current_value` from existing logs. |
 
 ## Key Patterns
 
@@ -106,5 +106,4 @@ Defined in `src/types/habits.types.ts`:
 - Categories are client-side constants: oral_care, beard_care, hair_care, shower, body_care, supplements, exercise, mindfulness, productivity, other
 - Mood is a 1-5 integer scale displayed as emoji faces (😫😕😐🙂😄)
 - `completed_at` is auto-set when status changes to `completed`, cleared when changed back
-- `owner_id` defaults to `auth.uid()` via RLS — never sent from the client
 - All modals follow the pattern: separate Add and Edit modals

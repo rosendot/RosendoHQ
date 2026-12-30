@@ -30,7 +30,7 @@ All under `src/app/api/wishlist/`:
 | `/` | GET, POST | `wishlist_item` | GET ordered by `created_at` desc. POST validates title, status enum, priority range (1-5), price positivity, URL format |
 | `[id]/` | PUT, DELETE | `wishlist_item` | PUT validates same fields as POST, only updates provided fields. DELETE checks existence first with UUID validation |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -62,6 +62,5 @@ Defined in `src/types/wishlist.types.ts`:
 - Categories are a preset list in Add modal (Electronics, Books, Clothing, Home & Garden, Sports & Outdoors, Toys & Games, Beauty, Food & Grocery, Other) but dynamic in filter dropdown (extracted from items)
 - Image support: `image_url` displayed as card header image, preview shown in Add modal
 - `purchased_at` timestamp shown in card footer when set, otherwise shows `created_at`
-- `owner_id` is not set in POST — relies on DB default
 - Separate Add and Edit modals (not shared)
 - 7 sort options: priority desc/asc, price desc/asc, date desc/asc, title asc

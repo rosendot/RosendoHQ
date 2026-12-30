@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Inventory module tracks personal possessions with category, location, quantity, purchase price, acquisition date, and notes. Fully connected to Supabase with API routes and RLS.
+The Inventory module tracks personal possessions with category, location, quantity, purchase price, acquisition date, and notes. Fully connected to D1 with API routes.
 
 ## Architecture
 
@@ -34,7 +34,7 @@ All under `src/app/api/inventory/`:
 | `/` | GET, POST | `inventory_item` | GET filterable by `search` (ilike on name/notes), `category`, `location`. Ordered by `updated_at` desc. POST validates name required. |
 | `[id]/` | GET, PATCH, DELETE | `inventory_item` | Full CRUD. PATCH sets `updated_at` server-side, strips undefined fields. |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -48,12 +48,12 @@ None.
 
 Defined in `src/types/inventory.types.ts`:
 
-- **Interface**: `InventoryItem` — id, owner_id, name, quantity, unit, location, category, purchase_price_cents, acquired_at, notes, created_at, updated_at
-- **Insert/Update types**: `InventoryItemInsert` (omits id, owner_id, created_at, updated_at), `InventoryItemUpdate` (Partial, omits id, owner_id, created_at)
+- **Interface**: `InventoryItem` — id, name, quantity, unit, location, category, purchase_price_cents, acquired_at, notes, created_at, updated_at
+- **Insert/Update types**: `InventoryItemInsert` (omits id, created_at, updated_at), `InventoryItemUpdate` (Partial, omits id, created_at)
 
 ## Key Patterns
 
-- Fully connected to Supabase with API routes and RLS via `auth.uid()`
+- Fully connected to D1 with API routes
 - Price stored as `purchase_price_cents` (integer), displayed as dollars via `Intl.NumberFormat`
 - Frontend converts dollar input to cents: `Math.round(parseFloat(price) * 100)`
 - Total value = sum of (price_cents x quantity) across filtered items
@@ -61,6 +61,5 @@ Defined in `src/types/inventory.types.ts`:
 - All filtering (search, category, location) is client-side after initial fetch
 - Uses `DeleteConfirmationModal` for destructive actions (no `window.confirm`)
 - Shared Add/Edit modal (not separate modals like some other modules)
-- `owner_id` set automatically via RLS default `auth.uid()`
 - Blue color theme (matching the module's sidebar color)
 - Loading skeleton with animate-pulse placeholders

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Notes module is a personal knowledge vault for capturing ideas, reference documents, guides, and information with markdown content, category organization, pinning, tag-based filtering, and .md export. Fully connected to Supabase with API routes, markdown rendering via `react-markdown`, and the `@tailwindcss/typography` plugin for styled prose.
+The Notes module is a personal knowledge vault for capturing ideas, reference documents, guides, and information with markdown content, category organization, pinning, tag-based filtering, and .md export. Fully connected to D1 with API routes, markdown rendering via `react-markdown`, and the `@tailwindcss/typography` plugin for styled prose.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ All under `src/app/api/notes/`:
 | `/` | GET, POST | `note` | GET filterable by `search` (ilike on title/content_md) and `category`, ordered by `is_pinned` desc then `updated_at` desc. POST validates title required. |
 | `[id]/` | GET, PATCH, DELETE | `note` | Full CRUD. PATCH sets `updated_at` server-side, strips undefined fields. |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -53,12 +53,12 @@ All under `src/app/api/notes/`:
 Defined in `src/types/notes.types.ts`:
 
 - **Type**: `NoteCategory` — Union type: reference, idea, guide, journal, finance, health, work, personal, archive, other
-- **Interface**: `Note` — id, owner_id, title, content_md, created_at, updated_at, tags (string[]), category (NoteCategory), is_pinned (boolean)
-- **Insert/Update types**: `NoteInsert` (omits id, owner_id, created_at, updated_at), `NoteUpdate` (Partial of NoteInsert)
+- **Interface**: `Note` — id, title, content_md, created_at, updated_at, tags (string[]), category (NoteCategory), is_pinned (boolean)
+- **Insert/Update types**: `NoteInsert` (omits id, created_at, updated_at), `NoteUpdate` (Partial of NoteInsert)
 
 ## Key Patterns
 
-- Fully connected to Supabase with API routes and RLS via `auth.uid()`
+- Fully connected to D1 with API routes
 - Branded as "Vault" in the UI — a personal knowledge base, not just quick notes
 - Categories are a Postgres enum with 10 values, each mapped to a Lucide icon and color in the frontend `CATEGORIES` array
 - Tags stored as JSONB array on the `note` table — entered as comma-separated text, split client-side
@@ -73,4 +73,3 @@ Defined in `src/types/notes.types.ts`:
 - `tsv` tsvector column auto-updated by database trigger — available for future full-text search
 - Uses `DeleteConfirmationModal` for destructive actions
 - Emerald/green color theme throughout
-- `owner_id` set automatically via RLS (not hardcoded in POST requests)

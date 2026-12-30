@@ -27,7 +27,7 @@ The Dashboard is the central hub that provides an overview of all modules with q
 
 | Route | Methods | Notes |
 |-------|---------|-------|
-| `/api/dashboard/summary` | GET | One round trip for the entire dashboard. Runs 8 Supabase selects in `Promise.all` and returns a single `DashboardSummary`. Replaced the old client-side fan-out to a dozen module endpoints, several of which did not exist. |
+| `/api/dashboard/summary` | GET | One round trip for the entire dashboard. Runs 8 selects in `Promise.all` and returns a single `DashboardSummary`. Replaced the old client-side fan-out to a dozen module endpoints, several of which did not exist. |
 
 ### Database Tables
 

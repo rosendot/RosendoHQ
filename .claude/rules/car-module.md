@@ -34,7 +34,7 @@ All under `src/app/api/car/`:
 | `odometer/` | GET, POST | `odometer_log` | Filterable by `vehicleId` |
 | `odometer/[id]/` | GET, PATCH, DELETE | `odometer_log` | Full CRUD |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -51,7 +51,7 @@ Defined in `src/types/car.types.ts`:
 
 - **Enums**: `VehicleStatus`, `FuelType`, `MaintenanceRecordType`, `TireStatus`
 - **Interfaces**: `Vehicle`, `OdometerLog`, `FuelLog`, `MaintenanceTemplate`, `MaintenanceRecord`, `TireSet`
-- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'owner_id' | 'created_at'>` for inserts, `Partial<...>` for updates
+- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'created_at'>` for inserts, `Partial<...>` for updates
 
 ### Database Views
 

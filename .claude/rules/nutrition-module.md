@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Nutrition Tracker module logs daily meals across the four standard slots (breakfast/lunch/dinner/snack), tracks macros (calories, protein, carbs, fat) per entry, and supports daily macro targets. Connected to Supabase with API routes covering food catalog, meals, meal entries, and nutrition targets.
+The Nutrition Tracker module logs daily meals across the four standard slots (breakfast/lunch/dinner/snack), tracks macros (calories, protein, carbs, fat) per entry, and supports daily macro targets. Connected to D1 with API routes covering food catalog, meals, meal entries, and nutrition targets.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ All under `src/app/api/nutrition/`:
 | `targets/[id]/` | PATCH, DELETE | `nutrition_target` | Update/delete a target |
 | `daily/` | GET | `v_daily_macros_vs_target` | Pass `?date=YYYY-MM-DD`. Returns one row with totals + active target side-by-side. Uses `.maybeSingle()` since days with no entries return no row |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -60,7 +60,7 @@ Defined in `src/types/nutrition.types.ts`:
 
 - **Type**: `MealName` — Union: breakfast, lunch, dinner, snack
 - **Interfaces**: `FoodItem`, `Meal`, `MealEntry`, `NutritionTarget`, `DailyMacros` (the `v_daily_macros_vs_target` row shape)
-- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'owner_id' | 'created_at'>` for inserts, `Partial<...>` for updates. `MealEntryUpdate` also omits `meal_id` (entries don't move between meals)
+- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'created_at'>` for inserts, `Partial<...>` for updates. `MealEntryUpdate` also omits `meal_id` (entries don't move between meals)
 
 ## Key Patterns
 
@@ -70,6 +70,5 @@ Defined in `src/types/nutrition.types.ts`:
 - **Single active target**: The page reads `targets?active=true` and uses the first row. `SetGoalsModal` PATCHes that row when one exists, otherwise POSTs a new one with `start_date = today`, `end_date = null`
 - **Date filter** drives the entire page — meals fetched per day, entries fetched per meal, food catalog fetched once
 - All numeric DB values arrive as strings via the JSON wire format — frontend wraps with `Number()` before arithmetic
-- RLS: `auth.uid() = owner_id` on all four tables; `owner_id` defaults to `auth.uid()` on insert
 - Water intake from the original UI was dropped — there is no DB table for it; if needed in the future, add a `water_log` table or a daily `water_ml` column on a new daily-summary table
 - Blue color theme matching the module's sidebar color

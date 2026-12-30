@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Travel module manages trips with itinerary planning, packing checklists, expense tracking, document storage, and travel journaling. Fully connected to Supabase with 6 tables and 2 views.
+The Travel module manages trips with itinerary planning, packing checklists, expense tracking, document storage, and travel journaling. Fully connected to D1 with 6 tables and 2 views.
 
 ## Architecture
 
@@ -43,7 +43,7 @@ All under `src/app/api/travel/`:
 | `expenses/[expenseId]/` | PATCH, DELETE | `trip_expense` | Individual expense CRUD |
 | `documents/[docId]/` | PATCH, DELETE | `trip_document` | Individual document CRUD |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -82,4 +82,3 @@ Defined in `src/types/travel.types.ts`:
 - Emerald/green theme for most tabs, violet/purple for journal tab
 - Status badges color-coded: planning=blue, upcoming=emerald, active=violet, completed=gray
 - Itinerary types have Lucide icon components and color-coded backgrounds per type
-- `owner_id` is set automatically via the DB default (`auth.uid()`) — not sent from the client

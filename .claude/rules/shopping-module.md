@@ -35,7 +35,7 @@ All under `src/app/api/shopping/`:
 | `items/[itemId]/` | PATCH, DELETE | `shopping_list_item` | Update/delete individual item (not nested under list) |
 | `items/bulk/` | PATCH, DELETE | `shopping_list_item` | Bulk update (complete/uncomplete) or bulk delete by `itemIds` array |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -69,5 +69,4 @@ Defined in `src/types/shopping.types.ts`:
 - Priority scale: 1 (highest) to 5 (lowest), default 3 when null
 - Categories are dynamic — extracted from current items, not a fixed list (Add modal uses free text; Edit modal uses a dropdown with 11 preset categories)
 - List deletion manually cascades: deletes all items first, then the list
-- `owner_id` is not set in POST requests — relies on DB default
 - Separate Add and Edit modals (not shared)

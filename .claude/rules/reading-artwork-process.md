@@ -30,8 +30,7 @@ publisher blurb — **distinct from `notes`**, which is your own commentary and 
 the on-hold/dropped reason callout. `openlibrary_key` is the work path
 (`/works/OL17930368W`).
 
-**This migration lives only in Supabase, not in the repo.** A fresh clone has the UI
-code but needs it re-applied.
+These columns are now part of `migrations/0001_initial.sql`.
 
 ## Which API, and why
 

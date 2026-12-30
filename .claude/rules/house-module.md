@@ -56,7 +56,7 @@ All under `src/app/api/house/`:
 | `documents/` | GET, POST | `home_document` | Filterable by `propertyId` |
 | `documents/[id]/` | GET, PATCH, DELETE | `home_document` | Full CRUD |
 
-### Database Tables (Supabase)
+### Database Tables (D1)
 
 | Table | Purpose |
 |-------|---------|
@@ -82,7 +82,7 @@ Defined in `src/types/house.types.ts`:
 - **Enums**: `HomeMaintenanceStatus` (pending, scheduled, in_progress, completed, skipped, cancelled), `HomeProjectStatus` (planning, budgeting, in_progress, on_hold, completed, cancelled), `HomeProjectTaskStatus` (pending, in_progress, completed, skipped, blocked), `HomeUtilityType` (electricity, gas, water, sewer, trash, internet, phone, cable, hoa, security, other), `HomeDocumentType` (warranty, manual, receipt, contract, insurance, inspection, permit, hoa, deed, mortgage, tax, photo, other)
 - **Interfaces**: `HomeProperty`, `HomeArea`, `HomeAppliance`, `HomeMaintenanceTemplate`, `HomeMaintenanceRecord`, `HomeSupplyItem`, `HomeSupplyStock`, `HomeSupplyPurchase`, `HomeSupplyUsage`, `HomeContractor`, `HomeUtilityBill`, `HomeProject`, `HomeProjectTask`, `HomeDocument`
 - **Join types**: `HomeSupplyStockWithItem` (stock + joined supply item), `HomeMaintenanceRecordWithJoins` (record + joined template)
-- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'owner_id' | 'created_at'>` for inserts, `Partial<...>` for updates
+- **Insert/Update types**: Standard pattern — `Omit<T, 'id' | 'created_at'>` for inserts, `Partial<...>` for updates
 
 ### Database Views
 

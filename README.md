@@ -657,7 +657,7 @@ Materialized views for optimized queries:
 npm run dev          # Start development server
 npm run build        # Build for production
 npm start            # Preview the production build locally
-npm run deploy       # Build and deploy to Cloudflare
+npm run deploy       # Build and deploy to Cloudflare (pushes to main deploy on their own)
 npm run lint         # Run ESLint
 npm run format       # Format code with Prettier
 ```

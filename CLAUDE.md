@@ -20,7 +20,7 @@ A comprehensive full-stack application for managing all aspects of personal life
 npm run dev        # Start dev server (Vite, local D1)
 npm run build      # Production build
 npm start          # Preview the production build locally
-npm run deploy     # Build and deploy to Cloudflare
+npm run deploy     # Build and deploy to Cloudflare by hand; a push to main deploys through Workers Builds
 npm run lint       # Run ESLint
 npm run format     # Format code with Prettier
 ```
